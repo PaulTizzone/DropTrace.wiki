@@ -25,7 +25,7 @@ This installs the service (`/usr/local/bin/droptrace`, running as the `droptrace
 
 Prebuilt for x86-64 and ARM64. On other CPUs, [build it yourself](https://github.com/PaulTizzone/droptrace/blob/main/docs/building.md).
 
-**Other people on the same computer** need to join the `droptrace-logs` group to see the dashboard: `sudo usermod -aG droptrace-logs <their user name>`, then they log out and in. Without it the window opens but shows no data.
+**Other people on the same computer** need to join the `droptrace-logs` group to see the dashboard. The window says so ("This account can't read DropTrace's logs yet") with a **Give access** button: an administrator types their password, and the account is added. Or, from that account, `sudo droptrace logs-access` (it adds only the account running it), or an administrator runs `sudo usermod -aG droptrace-logs <their user name>`. Then they log out and back in once: Linux applies a new group from the next login, and until then the window says "Log out and back in to see DropTrace's logs". With `LOGS_READABLE_BY=admins` no one but root can read the logs, and the window says that instead. Uninstalling closes the app wherever it's still open.
 
 ### Libraries it needs
 

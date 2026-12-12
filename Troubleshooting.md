@@ -38,6 +38,19 @@ docker compose up -d
 
 **Why not just run the container as your user?** It would need `NET_RAW` and `NET_BIND_SERVICE` on the program itself, which Linux ignores while "no new privileges" is on (Compose sets it), or pings that can't trace routes, which would lose the verdicts. See [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside). If you write your own Compose file and set `user:` to match the folder's owner, expect those limits.
 
+## Linux desktop app: "This account can't read DropTrace's logs yet"
+
+**You see** a grey tray icon and an empty dashboard, with one of these at the top:
+
+| Message | What it means |
+|---|---|
+| "This account can't read DropTrace's logs yet" | The account isn't in the `droptrace-logs` group, which reads the logs. The install adds only the account that ran it (the one behind `sudo`). |
+| "Log out and back in to see DropTrace's logs" | It was added to the group after it logged in. Linux gives a process its groups at login, so the new group only counts from the next login (or a restart). |
+| "This account can't read DropTrace's logs" | It's in the group, and the log folder still refuses it: its permissions were changed by hand, or by a tool. |
+| "Only administrators can read DropTrace's logs on this machine" | `LOGS_READABLE_BY=admins` is set, on purpose: only root and the service read them. |
+
+**Fix:** for the first, press **Give access** (an administrator's password) or run `sudo droptrace logs-access` from that account, then log out and back in once. For the second, log out and back in. For the third, `sudo droptrace restart` sets the folders' and files' permissions again. For the last, set `LOGS_READABLE_BY=users` if every local account (in the group) should see them, or use `sudo droptrace status`.
+
 ## Ookla: Settings or `droptrace check` says it can't use Ookla's Speedtest CLI
 
 **You see** one of these, in Settings, Speed test (with **Ookla** on), on the speed test card, or from `droptrace check`:
