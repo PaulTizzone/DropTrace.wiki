@@ -22,5 +22,8 @@
 - [Hardened installs](Hardened-and-Managed-Installs)
 - [Security baselines](Security-Baselines)
 
+**Problems**
+- [Troubleshooting](Troubleshooting)
+
 **Keeping up**
 - [Updating and uninstalling](Updating-and-Uninstalling)
