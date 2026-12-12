@@ -99,7 +99,32 @@ A TCP outage ends at the first TCP check that works, including the checks every 
 
 HTTPS on port 443 unless you chose another (`WEB_PORT`), with plain HTTP on port 80 sending browsers on to it (`WEB_REDIRECT_PORT`, `0` to turn it off), and a login (below). It loads nothing from outside, so it works during a dropout. What's on it, and the downloads: [Dashboard, exports and alerts](Dashboard-and-Exports).
 
-It's **read-only**: it has no Settings tab, and nothing on it can change or delete anything. Change settings in `/etc/droptrace/` (or with `sudo droptrace set KEY=value`), then `sudo droptrace restart`.
+Settings also change in `/etc/droptrace/` (or with `sudo droptrace set KEY=value`), then `sudo droptrace restart`.
+
+## Settings from the web page
+
+Signed in, the page has the desktop app's **Settings** and **Profiles**, and runs the **speed test** and **Re-measure**, while `WEB_SETTINGS` is on (the default). Anyone with the login can then change how DropTrace monitors, so **treat the login like an administrator's password**. `sudo droptrace set WEB_SETTINGS=off` makes the page read-only again (MSI: `WEB_SETTINGS=off`).
+
+**How a save works.** The service never writes the settings itself. It checks the changes as the desktop app does, then leaves a request (which profile, which settings, who and from where; never a file path) in `/var/lib/droptrace/web-settings/in/`. systemd notices it (`droptrace-settings.path`) and starts `droptrace-settings.service`, which runs `droptrace apply-web-settings` as root, checks the request again from scratch, saves it, answers, and restarts the service. The page waits and reloads once the service is back. On Windows the helper is the `droptrace-settings` service, started by the main service when a request arrives.
+
+**What holds the helper in.** It trusts nothing from the service, which is the part facing the network:
+
+- It reads only plain files the service's account made, with no other name, under 64 KiB, under two minutes old, and named for their own random ID.
+- It checks `WEB_SETTINGS`, the login and every limit below again, against the files as they are now, and writes only the files it works out itself.
+- systemd confines it: it can write only `/etc/droptrace`, `/var/log/droptrace` and `/var/lib/droptrace` (the rest of the system is read-only to it), has no network, can't make setuid or setgid files, and keeps only the capabilities for changing owners and permissions. `systemd-analyze security droptrace-settings.service` rates it 1.5. In an LXC container systemd can't apply `IPAddressDeny`; `PrivateNetwork` still cuts it off.
+- On Windows it runs as LocalSystem with a write-restricted token (`SERVICE_SID_TYPE_RESTRICTED`): it can write only where `NT SERVICE\droptrace-settings` is allowed, which is DropTrace's own folders. Windows Firewall refuses that token, so the helper never touches the firewall rule.
+
+**What only the machine itself can change:** `WEB_SETTINGS`; HTTPS, the ports and the firewall rule (`WEB_TLS`, `WEB_PORT`, `WEB_REDIRECT_PORT`, `WEB_FIREWALL`); turning the login off (`WEB_NO_LOGIN`); your own certificate (`WEB_CERT`, `WEB_KEY`); a pasted password hash (type the password instead); and a log folder anywhere but directly inside `/var/log/droptrace` (`C:\ProgramData\DropTrace\logs` on Windows), named with letters, numbers, `-` and `_`. Those show greyed out, with the command to use. Secrets (the password, the webhook URL) are never shown, and change only over HTTPS.
+
+**Profiles:** make one, monitor one, rename one (not the one being monitored), delete one. Deleting from the page never deletes its logs (they're evidence: `sudo droptrace profile delete NAME --logs` on the machine). The page always shows the profile being monitored; showing another, Import… and Remember (the wrong-network banner) stay in the desktop app.
+
+**Not on the web page:** cleanup, stopping or starting the service, installing updates (the update banner shows the commands), the Welcome wizard, and opening files or folders.
+
+**Requests:** while saving is on, the page takes `POST`s only on its own routes, and only from itself: each needs the `X-DropTrace: 1` header and a JSON body (which another site can't send without asking the browser first, and the page never agrees), a matching `Origin` and `Sec-Fetch-Site` when the browser sends them, and at most 64 KiB.
+
+**Auditing:** each save goes in the service's log (`Settings changed: …`), and the next start's `SETTINGS CHANGED` line in `.system.log` says `saved from the web page by USER from ADDRESS`.
+
+**Where it can't save:** in Docker (settings come from `docker-compose.yml`), with OpenRC, runit or SysV (no systemd to confine the helper), or without a login. The page then stays read-only, and its footer says why.
 
 ## HTTPS
 
@@ -127,9 +152,9 @@ Either way, keep it on your own network:
 
 - **Never forward a port to it** from the internet.
 - Set `WEB_BIND` to one IP to limit it to one network, or put it behind a reverse proxy (above) if you need it from elsewhere.
-- It only answers `GET` and `HEAD` requests, makes at most two downloads at once, and sends the usual browser security headers (no framing, no sniffing, a content security policy).
+- It only answers `GET` and `HEAD` requests (plus the page's own saves while `WEB_SETTINGS` is on: [above](#settings-from-the-web-page)), makes at most two downloads at once, and sends the usual browser security headers (no framing, no sniffing, a content security policy).
 
-Outgoing connections: the public IP check (api.ipify.org or icanhazip.com; `PUBLIC_IP_CHECK="off"` stops it), your webhook if you set one, and the speed test (`speed.cloudflare.com`, your `SPEEDTEST_SERVER`, or Ookla's servers through [Ookla's CLI](Dashboard-and-Exports#ookla-speedtest) if you've installed it) only when someone runs one (`droptrace speedtest`, or the desktop app asking the service).
+Outgoing connections: the public IP check (api.ipify.org or icanhazip.com; `PUBLIC_IP_CHECK="off"` stops it), your webhook if you set one, and the speed test (`speed.cloudflare.com`, your `SPEEDTEST_SERVER`, or Ookla's servers through [Ookla's CLI](Dashboard-and-Exports#ookla-speedtest) if you've installed it) only when someone runs one (`droptrace speedtest`, the desktop app asking the service, or the web page).
 
 ## Supported systems
 

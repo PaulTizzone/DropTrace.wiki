@@ -31,7 +31,7 @@ This is everything DropTrace does, in full. The repository README has the short 
 - **Overview**: up or down right now, the last 24 hours at a glance, a live view of the path from this machine through your router and the ISP's hops to each target, open incidents, latency and loss charts, recent events and checks.
 - **Details**: any period from an hour to 90 days, or your own days and times: every number, charts for each probe, a day-by-day table, **Insights** (incidents by severity, a day × hour map of when problems happen, the worst hours), every incident with its traceroute, and past speed tests.
 - **Logs** filtered and searchable, and an **Export** page for every download.
-- The same page in every edition: in the desktop app's window, or as a read-only web page (off unless you turn it on; HTTPS with a self-signed certificate or your own, and a login, required unless you say otherwise, that locks out repeated wrong passwords). It loads nothing from outside, so it still works during a dropout. Light and dark themes.
+- The same page in every edition: in the desktop app's window, or as a web page (off unless you turn it on; with Settings too unless `WEB_SETTINGS` is off; HTTPS with a self-signed certificate or your own, and a login, required unless you say otherwise, that locks out repeated wrong passwords). It loads nothing from outside, so it still works during a dropout. Light and dark themes.
 
 ### Alerts
 - **Desktop notifications** from the tray app (medium and worse by default).
