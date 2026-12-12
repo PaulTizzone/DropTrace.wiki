@@ -1,3 +1,4 @@
+<!-- DropTrace links to this page by name (engine.OoklaGuideURL: Settings, the setup wizard, `droptrace check`). Don't rename it or the app's link breaks. -->
 # Installing Ookla Speedtest CLI
 
 DropTrace can run Ookla's **Speedtest CLI** as a speed test provider ([what it does](Dashboard-and-Exports#ookla-speedtest)). DropTrace never includes, downloads or installs it, because Ookla's licence doesn't allow passing it on. You install it yourself, with the steps below.
