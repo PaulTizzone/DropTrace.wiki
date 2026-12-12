@@ -51,6 +51,20 @@ docker compose up -d
 
 **Fix:** for the first, press **Give access** (an administrator's password) or run `sudo droptrace logs-access` from that account, then log out and back in once. For the second, log out and back in. For the third, `sudo droptrace restart` sets the folders' and files' permissions again. For the last, set `LOGS_READABLE_BY=users` if every local account (in the group) should see them, or use `sudo droptrace status`.
 
+## Linux desktop app: Install update says "the downloaded program won't run on this machine"
+
+**You see** this, after typing the administrator's password at Install update (the dashboard's banner, Settings' Updates or the tray menu), and DropTrace stays on the old version:
+
+```
+droptrace: nothing was changed: the downloaded program won't run on this machine (exit status 1)
+```
+
+The system log has `UPDATE FAILED … the downloaded program won't run on this computer; nothing was changed`.
+
+**Cause:** in v0.5.1-beta and earlier. The update runs through pkexec, which marks the programs it starts (`PKEXEC_UID`). Before installing, the updater runs the downloaded program once to check it starts, and that run kept the mark, so the new program took itself for one the app had started through pkexec and refused (through pkexec it does only the desktop app's own admin commands). The release's signature had been checked, and nothing was changed.
+
+**Fix:** the update is done by the version already installed, so update once in a terminal: `sudo droptrace update`. From the next version, Install update in the app works. `sudo droptrace update` and Windows' Install update were never affected (#86).
+
 ## Ookla: Settings or `droptrace check` says it can't use Ookla's Speedtest CLI
 
 **You see** one of these, in Settings, Speed test (with **Ookla** on), on the speed test card, or from `droptrace check`:
