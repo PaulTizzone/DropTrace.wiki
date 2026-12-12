@@ -52,7 +52,15 @@ On demand only: nothing runs by itself. The Overview's speed test card has two b
 | **Quick** (`--quick`) | 50 MB | 4G/5G or capped plans |
 | **Full** | 250 MB | Accurate up to gigabit |
 
-It uses Cloudflare's speed test servers (no account), or a [LibreSpeed](https://github.com/librespeed/speedtest) server you name (your own, perhaps on your network to test the local network alone): download, then upload, over six connections, stopping when the speed settles, after 8 seconds each, or at the cap. A result that stopped before settling, at the cap or because the server refused more partway through (it answered 403 or 429), keeps what it measured and is marked "capped: real speed may be higher". A test that fails says which one and how far it got. Each result shows latency idle and under load, the provider and server (Cloudflare's location, or the LibreSpeed server's name), and whether this machine is wired or on Wi-Fi. Cloudflare is always there. In Settings, Speed test, LibreSpeed and [Ookla](#ookla-speedtest) each have an on/off switch (`SPEEDTEST_LIBRESPEED`, `SPEEDTEST_OOKLA`; off by default), and each shows its own settings only while it's on: LibreSpeed its server (`SPEEDTEST_SERVER`), Ookla whether its CLI was found, its terms and its server. With one on, the card has a **Cloudflare | LibreSpeed | Ookla** choice above its buttons, of the ones that are on (**Default provider**, `SPEEDTEST_PROVIDER`, picks the first choice; `droptrace speedtest --provider librespeed` in a terminal). A provider that's off isn't offered, and a test asking for it is refused, from the card or a terminal; turning one off keeps its settings for when it's back on. A result from a second provider, on another network, helps tell whether a slowdown is on the line or with one provider. Results are saved to the logs and appear in the Details tab and the report.
+It uses Cloudflare's speed test servers (no account), or a [LibreSpeed](https://github.com/librespeed/speedtest) server you name (your own, perhaps on your network to test the local network alone): download, then upload, over six connections, stopping when the speed settles, after 8 seconds each, or at the cap. A result that stopped before settling, at the cap or because the server refused more partway through (it answered 403 or 429), keeps what it measured and is marked "capped: real speed may be higher". A test that fails says which one and how far it got. Each result shows latency idle and under load, the provider and server (Cloudflare's location, or the LibreSpeed server's name), and whether this machine is wired or on Wi-Fi. The three providers:
+
+| Provider | Set up | Tests to |
+|---|---|---|
+| **Cloudflare** | Nothing: always there | Cloudflare's nearest server |
+| **LibreSpeed** | Your own server, or one you trust (`SPEEDTEST_SERVER`) | That server, on a network you pick |
+| **Ookla** | You install Ookla's CLI and accept its licence (personal use only) | speedtest.net's servers; many ISPs know its results |
+
+Each tests to its own servers over its own route, so their results can differ. In Settings, Speed test, LibreSpeed and [Ookla](#ookla-speedtest) each have an on/off switch (`SPEEDTEST_LIBRESPEED`, `SPEEDTEST_OOKLA`; off by default), and each shows its own settings only while it's on: LibreSpeed its server (`SPEEDTEST_SERVER`), Ookla whether its CLI was found, its terms and its server. With one on, the card has a **Cloudflare | LibreSpeed | Ookla** choice above its buttons, of the ones that are on (**Default provider**, `SPEEDTEST_PROVIDER`, picks the first choice; `droptrace speedtest --provider librespeed` in a terminal). A provider that's off isn't offered, and a test asking for it is refused, from the card or a terminal; turning one off keeps its settings for when it's back on. A result from a second provider, on another network, helps tell whether a slowdown is on the line or with one provider. Results are saved to the logs and appear in the Details tab and the report.
 
 From the desktop app, the monitor runs the test and saves it itself, so there's no administrator prompt: the app only asks it to. Anyone who may read the logs may ask (everyone on Windows, the `droptrace-logs` group on Linux; nobody but administrators with `LOGS_READABLE_BY=admins`), and only for Quick, Full or Stop, with Cloudflare, LibreSpeed or Ookla: never a different server or program (LibreSpeed's server and Ookla's come from the settings). One test runs at a time. Another within 5 minutes of the last asks you first, since it uses the data again. **Stop** ends it unsaved. The server's read-only web page shows past results but can't run one.
 
@@ -62,22 +70,7 @@ Many ISPs know speedtest.net results, so DropTrace can run Ookla's official **Sp
 
 Its test has no data limit and no Quick: Ookla decides how much to use (over a gigabyte on an 800 Mbps line). Each result also records jitter and packet loss (when the network lets the CLI measure it), and goes to Ookla, which gives it a result page: DropTrace saves the link, and shows it on the card, in Details, the PDF, the text summary and `speedtests.csv`, so your ISP can check the result. Ookla picks the nearest server unless you name one in Settings, Speed test (`SPEEDTEST_OOKLA_SERVER`; `speedtest --servers` lists nearby ones). A test that hasn't finished after 3 minutes is stopped.
 
-DropTrace runs it only from these places, and only when nobody but administrators can change it or the folders above it (`droptrace check` says whether it was found, and its version):
-
-| | Where DropTrace looks |
-|---|---|
-| Linux | `/usr/bin/speedtest`, `/usr/local/bin/speedtest` |
-| Windows | `C:\Program Files\Ookla\Speedtest CLI\speedtest.exe`, winget's machine-wide `C:\Program Files\WinGet\Links\speedtest.exe` |
-
-To install it (the steps are on [speedtest.net/apps/cli](https://www.speedtest.net/apps/cli); `droptrace check` shows the ones for your system):
-
-- **Windows:** download it, then as an administrator put `speedtest.exe` in `C:\Program Files\Ookla\Speedtest CLI\`; or in an administrator's terminal, `winget install --id Ookla.Speedtest.CLI --scope machine`.
-- **Debian, Ubuntu:** add Ookla's apt repository as the page shows, then `sudo apt install speedtest`.
-- **Fedora, RHEL:** add Ookla's rpm repository as the page shows, then `sudo dnf install speedtest`.
-- **Arch:** the AUR package `ookla-speedtest-bin`.
-- **Other Linux:** download the Linux build, then `sudo install -m 755 speedtest /usr/local/bin/`.
-
-Not the `speedtest-cli` package many distributions have: that's an unofficial Python program, and DropTrace refuses it. Only version 1 of Ookla's CLI is read.
+**To install it**, follow [Installing Ookla Speedtest CLI](Installing-Ookla-Speedtest-CLI): DropTrace's own steps for each system, tested and dated, with Ookla's pages as the reference. DropTrace runs it only from `/usr/bin/speedtest` or `/usr/local/bin/speedtest` (Linux), or `C:\Program Files\Ookla\Speedtest CLI\speedtest.exe` (Windows; not winget's copy), and only when nobody but administrators can change it or the folders above it. It refuses the unofficial `speedtest-cli` and other programs named `speedtest`, and reads only version 1 of Ookla's CLI. `droptrace check`, and Settings, Speed test, say whether it was found and its version; installed while the app was open, press **Check again** there.
 
 Then accept Ookla's [EULA](https://www.speedtest.net/about/eula), [Terms of Use](https://www.speedtest.net/about/terms) and [Privacy Policy](https://www.speedtest.net/about/privacy):
 
