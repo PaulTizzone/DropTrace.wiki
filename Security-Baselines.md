@@ -232,9 +232,10 @@ The server edition's web page (Server and Docker; the CLI with `WEB_PORT` set is
 | WA6 | Multi-factor authentication | 🟡 | 🟡 | 🟡 |
 | WA7 | Sessions that time out and can be logged out of | 🟡 | 🟡 | 🟡 |
 | WA8 | Authentication events logged | 🟢 | 🟢 | 🟢 |
-| WA9 | Least functionality: read-only, limited methods | 🟢 | 🟢 | 🟢 |
+| WA9 | Least functionality: limited methods; read-only available | 🟢 | 🟢 | 🟢 |
 | WA10 | Security headers (CSP, framing, sniffing, referrer) | 🟢 | 🟢 | 🟢 |
 | WA11 | Limits on expensive requests and slow clients | 🟢 | 🟢 | 🟢 |
+| WA12 | Protection against cross-site requests | 🟢 | 🟢 | 🟢 |
 
 - **WA1:** HTTPS is the default (`WEB_TLS="on"`); port 80 only redirects to it. Plain HTTP is available with `--http`: don't use it.
 - **WA2:** the default certificate is self-signed and there's no HSTS header ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-web-page-sends-no-hsts-header)). Workaround: your own certificate (`WEB_CERT`, `WEB_KEY`), or a reverse proxy with one that adds HSTS.
@@ -243,9 +244,10 @@ The server edition's web page (Server and Docker; the CLI with `WEB_PORT` set is
 - **WA5:** 5 wrong tries lock an address out for an hour (both adjustable), with an event that can alert.
 - **WA6:** as MF2. **WA8:** as MF4.
 - **WA7:** HTTP basic authentication has no sessions: the browser sends the password with every request until it's closed, and there's no logout. Workaround: a reverse proxy with its own sign-in and sessions (MF2).
-- **WA9:** only `GET` and `HEAD`, plus, while `WEB_SETTINGS` is on, `POST` to the page's own save routes from the page itself; what a save may change is fenced, and a helper the system confines does the writing ([Settings from the web page](Server#settings-from-the-web-page)). `WEB_SETTINGS=off` makes it read-only.
+- **WA9:** the default lets someone signed in change the settings: `GET` and `HEAD`, plus `POST` to the page's own save routes from the page itself, while `WEB_SETTINGS` is on. What a save may change is fenced, and a helper the system confines does the writing ([Settings from the web page](Server#settings-from-the-web-page)). `WEB_SETTINGS=off` (MSI property too) makes the page read-only: only `GET` and `HEAD`. Docker's page is always read-only.
 - **WA10:** a content security policy, `X-Frame-Options: DENY`, `nosniff` and `no-referrer` on every response.
-- **WA11:** server timeouts, and at most two downloads (PDF, ZIP, CSV) made at once.
+- **WA11:** server timeouts, and at most two downloads (PDF, ZIP, CSV) made at once; a save's body is capped at 64 KiB.
+- **WA12:** a request that changes anything must carry the `X-DropTrace: 1` header and a JSON body, which another site's page can't send without the browser asking the page first (it never agrees); an `Origin` or `Sec-Fetch-Site` from another site is refused, and the page can't be framed (WA10). Anything else that isn't `GET` or `HEAD` is refused outright. With `WEB_SETTINGS=off` nothing on the page changes anything.
 
 ### CIS Docker Benchmark (the Docker image)
 
