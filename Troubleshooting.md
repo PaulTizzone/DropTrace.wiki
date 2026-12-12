@@ -65,6 +65,16 @@ The system log has `UPDATE FAILED … the downloaded program won't run on this c
 
 **Fix:** the update is done by the version already installed, so update once in a terminal: `sudo droptrace update`. From the next version, Install update in the app works. `sudo droptrace update` and Windows' Install update were never affected (#86).
 
+## Windows: Clock says "unknown (Windows Time only runs while it syncs)"
+
+**You see** `Clock: unknown (Windows Time only runs while it syncs)` in `droptrace status`, or the same beside **Clock** in the Details tab. Sometimes it's `Windows Time hadn't synchronised yet: checked again in 10 minutes`.
+
+**Cause:** DropTrace asks Windows Time (`w32tm /query /status`, every 10 minutes) whether the clock is synchronised. On most Windows desktops Windows Time is a trigger-start service: it starts when it's time to sync (and when the network changes), syncs within seconds, and stops again. While it's stopped, `w32tm` answers "The service has not been started (0x80070426)", which says nothing about the clock, so DropTrace says it doesn't know rather than guess. Windows logs each sync in the System event log (Time-Service events 35 and 37) if you want to see when it last did.
+
+Just after Windows Time starts, and before its first sync, it says the clock isn't synchronised. In v0.5.1-beta and earlier, a check at that moment logged "clock not synchronised", and the Overview kept saying "clock not synced" until a later check caught Windows Time running and synced. DropTrace now believes "not synchronised" only when two checks in a row, 10 minutes apart, say so (#88).
+
+**Fix:** nothing is wrong. To see Clock say synchronised, sync once: **Settings > Time & language > Date & time > Sync now**, or `w32tm /resync` as an administrator. A clock that really isn't synchronised (time sync turned off, or no time source) shows in red as `NOT synchronised` with Windows Time's reason, and raises the `clock not synced` event (`EVENT_CLOCK_NOT_SYNCED`).
+
 ## Ookla: Settings or `droptrace check` says it can't use Ookla's Speedtest CLI
 
 **You see** one of these, in Settings, Speed test (with **Ookla** on), on the speed test card, or from `droptrace check`:
