@@ -37,6 +37,10 @@ It's about 1–2 MB a day, and the raw logs inside are about 13 MB a day unpacke
 
 The report's numbers are worked out from the raw logs by the analyser that writes the events log ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/logs.md#the-log-files)). Days logged by the [scripts](Scripts) are in the earlier log format until their rewrite, so they appear in the ZIP and the log views but not in the charts and totals.
 
+## Update banner
+
+With update checks on (`UPDATE_CHECK=on`), the Overview shows a banner while a newer release is out, until DropTrace is updated. **More info** says how to update this install and links to the release notes; the desktop app adds **Install update**. The web page's banner comes from the service's own check. Details: [Updating](Updating-and-Uninstalling#updating).
+
 ## Welcome wizard
 
 The desktop apps open a short wizard over the dashboard the first time each person starts them: **Welcome**, **Your service** (the details printed on the report), **Measure** (measure the connection for about 5 minutes to set the [baseline](Configuration#baseline), or use standard limits of 150 / 400 ms), and **Alerts** (which severities make desktop notifications, and a webhook with a **Test** button). Everything is saved once, at **Finish**, with one administrator prompt, into the profile the window is showing. **Skip setup** keeps the defaults. Reopen it any time from the top of the Settings tab.
