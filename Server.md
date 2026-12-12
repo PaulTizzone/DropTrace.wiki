@@ -25,7 +25,7 @@ Near the end it asks for the page's login: a user name, then the password twice 
 sudo droptrace web-password --user paul
 ```
 
-It doesn't ask when a login is already set (a reinstall or update) or when there's no one at a terminal (RMM, cloud-init, Ansible): set it with `web-password` afterwards. Then open **`https://<server's IP>/`**. The firewall is left alone unless you add `--firewall` (see [Firewall](#firewall)): open the page's ports yourself, or let DropTrace do it in firewalld or ufw. Your browser warns about the certificate the first time, because it's self-signed (made by the server for itself): see [HTTPS](#https). It's running (the monitor records whether or not the page is up), and it starts by itself at boot.
+It doesn't ask when a login is already set (a reinstall or update) or when there's no one at a terminal (RMM, cloud-init, Ansible, `ssh` without `-t`; on Windows, also when its input is redirected): set it with `web-password` afterwards. Then open **`https://<server's IP>/`**. The firewall is left alone unless you add `--firewall` (see [Firewall](#firewall)): open the page's ports yourself, or let DropTrace do it in firewalld or ufw. Your browser warns about the certificate the first time, because it's self-signed (made by the server for itself): see [HTTPS](#https). It's running (the monitor records whether or not the page is up), and it starts by itself at boot.
 
 **Plain HTTP instead** (simpler, nothing to accept in the browser, but logins and pages cross your network readable): `--http` in place of `--server`, then open `http://<server's IP>/`.
 
