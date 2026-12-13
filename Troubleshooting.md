@@ -75,6 +75,23 @@ Just after Windows Time starts, and before its first sync, it says the clock isn
 
 **Fix:** nothing is wrong. To see Clock say synchronised, sync once: **Settings > Time & language > Date & time > Sync now**, or `w32tm /resync` as an administrator. A clock that really isn't synchronised (time sync turned off, or no time source) shows in red as `NOT synchronised` with Windows Time's reason, and raises the `clock not synced` event (`EVENT_CLOCK_NOT_SYNCED`).
 
+## A LAN address never answers
+
+**You see** `droptrace check` say `LAN address 192.168.100.1 (NBN box) didn't answer 3 pings`, or that address's box on the dashboard's path stays red with no reply, for an address in `LAN_ADDRESSES`.
+
+**Why.** A modem's or NBN box's management address (192.168.100.1 on HFC and most cable modems) is usually on a network of its own, not your LAN's. Your computer sends traffic for it to the router, and what happens next depends on the router:
+
+- Many routers send it out of their WAN port, where the modem answers.
+- Some send it into the ISP's network instead (with PPPoE, or when the WAN side is numbered differently), where nothing answers.
+- Some need a setting or a static route to the modem's address before they pass it.
+- A modem in bridge mode may not answer pings at all, or only on an address of its own.
+
+**Fix.**
+
+1. From the same computer, open `http://192.168.100.1` (or the address) in a browser. If the modem's status page doesn't load either, the router isn't passing the traffic.
+2. Look in the router's settings for access to the modem, or a static route to its address (the router's manual names it); the router's support pages may say whether it can.
+3. Otherwise take the address out of `LAN_ADDRESSES` (Settings → Router & route, or `droptrace set LAN_ADDRESSES=`). An address that wasn't answering reliably in the 10 minutes before a dropout (30+ pings, 80% answered) plays no part in its verdict, so leaving it in does no harm, but it adds a red box to the path and an unreliable entry to each dropout's evidence.
+
 ## Ookla: Settings or `droptrace check` says it can't use Ookla's Speedtest CLI
 
 **You see** one of these, in Settings, Speed test (with **Ookla** on), on the speed test card, or from `droptrace check`:

@@ -41,6 +41,7 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `IPV6` | `auto` | `auto` tests IPv6 if this machine has a public IPv6 address. `on` or `off`. |
 | `TARGETS6` | `2001:4860:4860::8888 Google, 2606:4700:4700::1111 Cloudflare` | IPv6 targets. An IPv6 dropout needs all of them to fail. |
 | `GATEWAY` | `auto` | Your router: `auto` (the default gateway), an IP, or `off`. |
+| `LAN_ADDRESSES` | (none) | Devices on your side that a traceroute never shows, to ping every round as well: comma-separated, each a private or link-local IPv4 address (10.x, 172.16–31.x, 192.168.x, 169.254.x) with an optional label, at most 5, e.g. `"192.168.100.1 NBN box"`. The NBN HFC box and most cable modems answer at 192.168.100.1; a bridged modem may have an address of its own. They count as your side in the [verdicts](Server#where-did-it-break). One that's also your router or a watched hop is pinged once, as that. Not every router passes traffic to a modem's own address: `droptrace check` pings each 3 times and says when one doesn't answer ([Troubleshooting](Troubleshooting#a-lan-address-never-answers)). |
 | `HOP_COUNT` | `auto` | How many route hops to ping, found by traceroute. `auto` watches up to the first ISP hop (the first public or CGNAT address, past any modem or second router) and one more, at most 6. A number from 1 to 10 watches that many; `0` turns it off. |
 | `INTERFACE` | *(empty)* | Interface to test from: `eth0` (Linux), or the adapter's name in Network Connections, like `Ethernet` (Windows). Empty uses the default route. The pings, traceroutes, DNS, TCP and public IP checks all use it; the speed test always uses the default route. |
 
@@ -176,7 +177,7 @@ The name becomes the title (`EVENT_CONSECUTIVE_LOSS` is "Consecutive loss"), so 
 | Part | Choices |
 |---|---|
 | severity | `info`, `low`, `medium`, `high`, `critical`, `off` |
-| watch | `any target`, `all targets`, `target <ip>`, `router`, `hop <n>`, `any hop`, `internet`, `ipv6`, `dns`, `tcp`, `public ip`, `route`, `adapter` (Windows and Linux), `system` |
+| watch | `any target`, `all targets`, `target <ip>`, `router`, `lan <ip>` (one of `LAN_ADDRESSES`), `any lan`, `hop <n>`, `any hop`, `internet`, `ipv6`, `dns`, `tcp`, `public ip`, `route`, `adapter` (Windows and Linux), `system` |
 | condition | `N lost [in a row \| within T]`, `N replies over <ms \| LATENCY_HIGH \| LATENCY_SEVERE> [in a row \| within T]`, `loss over X% for T`, `latency over <ms \| LATENCY_HIGH \| LATENCY_SEVERE> for T`, `jitter over <ms \| JITTER_HIGH> for T`, `down for T`, `N dropouts within T`, `fails`, `all lookups fail`, `system fails`, `any check fails`, `changes`, `goes down`, `clock not synced`, `disk below DISK_MIN_FREE`, `monitor starts or stops`, `web login locked out`, `not this profile's network` (router only) |
 | options | `alert=always` or `alert=never` (ignore the severity settings), `cooldown=T` (quiet time before it shows or alerts again) |
 
@@ -195,6 +196,7 @@ Times look like `30s`, `5m`, `1h`. Counted conditions count pings, one every `PI
 | `EVENT_EXTENDED_OUTAGE` | `critical \| all targets \| down for 60s` |
 | `EVENT_REPEATED_DROPOUTS` | `critical \| internet \| 3 dropouts within 1h` |
 | `EVENT_ROUTER_UNREACHABLE` | `high \| router \| 3 lost in a row` |
+| `EVENT_LAN_UNREACHABLE` | `high \| any lan \| 3 lost in a row` (nothing while `LAN_ADDRESSES` is empty) |
 | `EVENT_IPV6_DOWN` | `medium \| ipv6 \| 3 lost in a row` |
 | `EVENT_DNS_OUTAGE` | `high \| dns \| all lookups fail` |
 | `EVENT_DNS_SERVER_FAILING` | `medium \| dns \| system fails` |
