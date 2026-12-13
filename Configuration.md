@@ -227,7 +227,7 @@ An ISP's help desk usually starts with the same checks before it takes a fault. 
 | `STEP_DEVICES_OFF` | Turned off or disconnected the other devices on the network |
 | `STEPS_OTHER` | Anything else, in your own words, with when (shown as "Also") |
 
-Each `STEP_` setting is a date like `2026-12-10`; anything else is refused, naming the setting.
+Each `STEP_` setting is a date like `2026-12-10`; anything else is refused, naming the setting. A date after today (by the computer's own clock) is refused when you save it, in Settings, `droptrace set` or the Configurator; one already in report.conf, from a hand edit, gets a warning from `droptrace check` but is still read, so a clock that's wrong at start-up never stops the monitor.
 
 ## Removed in v1.0
 
