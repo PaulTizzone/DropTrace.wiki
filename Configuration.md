@@ -4,7 +4,7 @@ The programs (CLI, server, Docker and the desktop apps) keep their settings in f
 |---|---|
 | [`droptrace.conf`](https://github.com/PaulTizzone/droptrace/blob/main/droptrace.conf) | The core: what to test, timing and thresholds, checks, the web page, logs |
 | [`events.conf`](https://github.com/PaulTizzone/droptrace/blob/main/events.conf) | The [event rules](#event-rules) and where alerts go |
-| [`report.conf`](https://github.com/PaulTizzone/droptrace/blob/main/report.conf) | Optional service details printed on the ISP report |
+| [`report.conf`](https://github.com/PaulTizzone/droptrace/blob/main/report.conf) | Optional service details and steps already taken, printed on the ISP report |
 | [`secrets.conf`](https://github.com/PaulTizzone/droptrace/blob/main/secrets.conf) | `WEBHOOK_URL` and `WEB_PASSWORD_HASH` (the web page's password, hashed). Only root / administrators and the service can read it, so other people using the computer can't see them |
 
 Commented copies with every default are in the repo, and every edition writes exactly those files when it creates them. Each setting has a home file; one found in another still counts, except that a secret found in a file anyone can read is pointed out by `check` and moved to `secrets.conf` by the next save. A setting an edition has no use for (`UPDATE_CHECK` outside the desktop app; the traceroute settings in user mode; `WEB_FIREWALL` and `EVENT_WRONG_NETWORK` in Docker) is skipped there and kept in the file, never an error, so the same files work after a swap. `droptrace check` lists the ones you've changed from their defaults, and points out settings removed in v1.0.
@@ -213,6 +213,21 @@ Times look like `30s`, `5m`, `1h`. Counted conditions count pings, one every `PI
 ## Service details
 
 In `report.conf`, all optional, printed at the top of the ISP report: `CUSTOMER_NAME`, `ISP_NAME`, `SERVICE_ID` (service or account number) and `CONNECTION_TYPE` (any text: FTTP / FTTH, VDSL, HFC / Cable, 5G home internet...). The desktop apps ask for them in the [welcome wizard](Dashboard-and-Exports#welcome-wizard) and under Settings → **Your service**, where Connection type suggests common types as you type and takes anything else too.
+
+### Steps already taken
+
+An ISP's help desk usually starts with the same checks before it takes a fault. Put the date you did each one, and the fault report lists them under the service details, oldest first, as your own account (DropTrace didn't measure them). Set them in Settings → **Steps already taken** (or the Configurator), or in `report.conf`; empty leaves a step out. They're in the evidence ZIP's `summary.txt`, the Viewer and AI exports too, and left out of the web page's reports while it has no login, like the rest of the service details.
+
+| Setting | The step |
+|---|---|
+| `STEP_RESTARTED` | Restarted the modem and router |
+| `STEP_OTHER_CABLE` | Tried another cable |
+| `STEP_WIRED` | Plugged a computer straight into the router (not over Wi-Fi) |
+| `STEP_NBN_LIGHTS` | Checked the lights on the NBN connection box (or modem) |
+| `STEP_DEVICES_OFF` | Turned off or disconnected the other devices on the network |
+| `STEPS_OTHER` | Anything else, in your own words, with when (shown as "Also") |
+
+Each `STEP_` setting is a date like `2026-12-10`; anything else is refused, naming the setting.
 
 ## Removed in v1.0
 
