@@ -29,7 +29,7 @@ Each [profile](#profiles) has its own four files. `--config FILE` on any command
 | Anything | Edit the files, then `droptrace check` and `droptrace restart` |
 | Docker | `DT_` environment variables in `docker-compose.yml`, then `docker compose up -d` |
 
-Tools that change the files (the Configurator too) only touch the lines for the settings they change: comments, order and line endings are kept.
+Tools that change the files (the Configurator too) only touch the lines for the settings they change: comments, order and line endings are kept (the Configurator's downloads have Linux line endings unless you pick Windows ones, or open a file that has them).
 
 ## Settings
 
