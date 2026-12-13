@@ -7,7 +7,7 @@ This is everything DropTrace does, in full. The repository README has the short 
 - **Traceroutes** every 5 minutes, and at the start and end of every dropout, so you have the route at the moment it broke and when it came back. A changed route is logged.
 - **DNS checks**: lookups through your own DNS and public servers, so a DNS fault isn't mistaken for a dropout (and you can see whether only your usual DNS is failing).
 - **TCP checks**: real connections to port 443, every 30 s and every 2 s during a dropout, to tell a real outage from a network that just drops pings.
-- **Public IP**: every change is logged (a new public IP can mean the connection to the ISP was set up again, even if the pings barely blipped), and a trace to your own public IP shows whether it appears to be on your equipment or past it (CGNAT, or a VPN).
+- **Public IP**: every change is logged (a new public IP can mean the connection to the ISP was set up again, even if the pings barely blipped), and it's checked as soon as a dropout ends, so each dropout shows the public IP before and after it, and a trace to your own public IP shows whether it appears to be on your equipment or past it (CGNAT, or a VPN).
 - **The monitor's own health**: clock sync (timestamps your ISP can trust), disk space, the computer sleeping or the monitor stopping (gaps are marked as "not monitored", never counted as downtime). On Windows and Linux also network adapters going down and **Wi-Fi** disconnects and signal, so a Wi-Fi fault isn't blamed on the ISP.
 - **Interface choice**: test from one network adapter rather than the default route.
 
