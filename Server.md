@@ -96,7 +96,7 @@ Your `LAN_ADDRESSES` sit on your side, after the router and before any private h
 
 Hops that never answer pings (many ISP routers ignore them) are left out of the verdict, so they can't cause a false result. "Answering reliably" means at least 30 pings in the 10 minutes before the dropout, 80% of them answered. That history carries over a restart of the monitor (every settings change and update restarts it), since the network hasn't changed; only pings that really were in those 10 minutes count. When the router or a hop was pinged fewer than 30 times (the monitor had only just started for the first time, or had been off), the evidence says "too few to judge", not that it wasn't answering. A hop whose address changes between traceroutes (load-balanced routers) keeps its history; a new router address starts fresh.
 
-A TCP outage ends at the first TCP check that works, including the checks every 2 seconds during a dropout, and DNS is checked once as soon as a dropout ends, so neither outage (nor the incident it's part of) lasts longer than it was measured to.
+A TCP outage ends at the first TCP check that works, including the checks every 2 seconds during a dropout, at the moment its connection opened (a check that starts just before the connection's back can take a few seconds to connect), and DNS is checked once as soon as a dropout ends, so neither outage (nor the incident it's part of) lasts longer than it was measured to.
 
 ## The web page
 
