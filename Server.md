@@ -60,7 +60,7 @@ Every `PING_EVERY` seconds (1 by default) it pings:
 
 - **Several internet targets** (Google, Cloudflare and Quad9 by default). A dropout is only declared when **all** of them stop answering at once, so one provider having a bad moment can't look like your connection failing.
 - **Your router**, so a fault in your home network can be told apart from an internet fault.
-- **Your LAN addresses**, if you list any in `LAN_ADDRESSES`: devices on your side a traceroute never shows, such as the NBN HFC box or a cable modem at 192.168.100.1, or a bridged modem ([Configuration](Configuration#settings)).
+- **Your LAN addresses**, if you list any in `LAN_ADDRESSES`: devices on your side a traceroute never shows, such as a bridged modem ([Configuration](Configuration#settings)).
 - **The first hops of the route**, found automatically by traceroute: by default up to the first ISP hop (the first public or CGNAT address) and one more (`HOP_COUNT="auto"`, at most 6). This is how a dropout is placed between your router and the ISP, or inside the ISP's network.
 
 And on top of that:
@@ -92,7 +92,7 @@ Each verdict comes with its **evidence**, the numbers it's based on: how many pi
 
 Each probe's pings are separate packets, and routers answer pings to themselves at low priority, so random packet loss can make one hop look down while traffic still passed it. The verdict says so when it might have: when the hop that placed the dropout answered some of its pings, or a hop further along kept answering while an earlier one didn't. Read those as possible packet loss, not an outage at that hop.
 
-Your `LAN_ADDRESSES` sit on your side, after the router and before any private hops (a traceroute doesn't show where they are). So with the NBN box listed, "the NBN box kept answering, but the ISP's first hop didn't" is **Router to ISP**, naming the NBN box as the last device on your side; the NBN box going quiet while the router answers is **Local network**. When an ISP hop kept answering while a LAN address didn't, the verdict says it could be packet loss or the device limiting pings rather than an outage there.
+Your `LAN_ADDRESSES` sit on your side, after the router and before any private hops (a traceroute doesn't show where they are). So with a modem listed, "the modem kept answering, but the ISP's first hop didn't" is **Router to ISP**, naming the modem as the last device on your side; the modem going quiet while the router answers is **Local network**. When an ISP hop kept answering while a LAN address didn't, the verdict says it could be packet loss or the device limiting pings rather than an outage there.
 
 Hops that never answer pings (many ISP routers ignore them) are left out of the verdict, so they can't cause a false result. "Answering reliably" means at least 30 pings in the 10 minutes before the dropout, 80% of them answered. That history carries over a restart of the monitor (every settings change and update restarts it), since the network hasn't changed; only pings that really were in those 10 minutes count. When the router or a hop was pinged fewer than 30 times (the monitor had only just started for the first time, or had been off), the evidence says "too few to judge", not that it wasn't answering. A hop whose address changes between traceroutes (load-balanced routers) keeps its history; a new router address starts fresh.
 
