@@ -9,7 +9,6 @@
 - [Docker](Docker)
 - [Windows](Windows)
 - [Desktop app (Linux)](Desktop-App-Linux)
-- [Scripts](Scripts)
 
 **Use**
 - [Dashboard and exports](Dashboard-and-Exports)
