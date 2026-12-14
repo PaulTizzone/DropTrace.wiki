@@ -2,7 +2,7 @@
 
 DropTrace logs internet dropouts as evidence your ISP will accept: it watches your connection every second, records **where** the pings stopped, and turns it into a technical fault report. The short guides live in the [repository's `docs/` folder](https://github.com/PaulTizzone/droptrace/tree/main/docs); this Wiki has the longer explanations, every option and the troubleshooting.
 
-> DropTrace is in active development and not ready for release. See the [README](https://github.com/PaulTizzone/droptrace#readme) for the AI disclosure, caution and cybersecurity notices.
+> DropTrace is a beta, written entirely by AI. Read the [Caution](Caution) first, and the [README](https://github.com/PaulTizzone/droptrace#readme) for the AI disclosure.
 
 ## Start here
 
@@ -28,6 +28,7 @@ DropTrace logs internet dropouts as evidence your ISP will accept: it watches yo
 
 ## Security
 
+- **[Caution](Caution)**: use at your own risk, and the security baselines it doesn't meet.
 - **[Hardened and managed installs](Hardened-and-Managed-Installs)**: locked-down settings, every outbound connection, what it leaves on a machine, application control.
 - **[Security baselines](Security-Baselines)**: Essential Eight, ISM, CIS, NIST, OWASP and more.
 

@@ -21,6 +21,7 @@
 
 **Security**
 - [Hardened installs](Hardened-and-Managed-Installs)
+- [Caution](Caution)
 - [Security baselines](Security-Baselines)
 
 **Problems**

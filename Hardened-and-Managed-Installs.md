@@ -1,6 +1,6 @@
 For MSPs and anyone deploying DropTrace to machines under application control, an EDR or a SOC. It covers which edition to use, the settings for a locked-down install, everything DropTrace connects to, and what it leaves on a machine, so it can be allowed deliberately rather than by exception.
 
-> **Not yet:** releases aren't code-signed (no Authenticode publisher to allow), and DropTrace hasn't been tested on installed systems or reviewed by a person. Until then, pilot it on lab machines only. See [Testing status](https://github.com/PaulTizzone/droptrace/blob/main/docs/testing.md). For how it measures up against the Essential Eight and other baselines, see [Security baselines](Security-Baselines); for what it deliberately doesn't do, [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md).
+> **Not yet:** releases aren't code-signed (no Authenticode publisher to allow), and a person hasn't reviewed it. Pilot it on lab machines first. See [Testing status](https://github.com/PaulTizzone/droptrace/blob/main/docs/testing.md). For how it measures up against the Essential Eight and other baselines, see [Security baselines](Security-Baselines); for what it deliberately doesn't do, [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md).
 
 ## Which edition
 
