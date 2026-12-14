@@ -4,11 +4,40 @@ The web page (on when `WEB_PORT` is set, as a server install does) and the deskt
 |---|---|
 | **Overview** | Whether the internet is up right now, today's dropouts, the last 24 hours at a glance (uptime, dropouts, time down, latency, loss, jitter), a live view of the path from this machine through your router and the ISP's hops to each target, the measured [baseline](Configuration#baseline) under it (with **Re-measure**), any open incident of medium or worse in the banner, the [speed test](#speed-test) card, latency and loss charts, recent events, the latest DNS / TCP checks, your public IP, and the monitor's own health (service, clock, disk, alerts, Wi-Fi on Windows and Linux). |
 | **Details** | Any period from an hour to 90 days, or your own (**Custom**: a day and, if you like, a time at each end, such as 14:00 to 16:30 on one day, or 22:00 one night to 06:00 the next; in the logs' time zone, which the page names beside them; with no time, the whole day). Every number for that period, where the pings stopped, charts of latency, loss, jitter, downtime, DNS and TCP times, each probe on its own (with its pings sent, received and lost), a day-by-day table, **Insights** (incidents by severity, a day × hour map of when downtime and incidents happen, the worst hours, and **Patterns**, once there are 3 or more dropouts: the busy hours of 7–11 pm against the rest of the day (their share of the monitored time, of the dropouts and of the time down, and the loss and latency in each), dropouts that began within 15 minutes of the same clock time on 3 or more different days, and the shortest, middle and longest time from one dropout's end to the next one's start; numbers only, never a cause), **What was measured** (each dropout and event with its times and the replies counted, and no verdicts or causes), every **incident** with its severity, steps, verdict and traceroute (filter by severity), past **speed tests**, the full event log, and any time with no data, with the reason (monitor not running, computer asleep, or the log is in another format). Logs in another [log format](https://github.com/PaulTizzone/droptrace/blob/main/docs/log-format.md#log-format-versions) (such as the scripts' format 2) are left out, with a note saying from when to when (on the Overview too). |
+| **Diagnostics** | Your own record of what you tried and what was going on, as a history: [below](#diagnostics). |
 | **Logs** | The raw, events and system logs together for any period (Custom as on Details), filtered by kind and searchable, with a button to download exactly what's shown. What happened: events, dropouts, missed pings, failures (what the earlier hits log held), alerts sent. Measurements: every ping round, traceroutes, DNS, TCP, public IP, router and route, speed tests, adapters, Wi-Fi and sleep. DropTrace itself (not in the [Viewer](Viewer), whose exports leave the system log behind): all its own lines, settings changes, updates and update checks, web page sign-ins. |
 | **Export** | Every download below, for any period (Custom as on Details). A period that isn't whole days is in the file names to the minute, e.g. `droptrace-report-2026-12-10-1400-to-1630.pdf`. |
 | **Settings** | Desktop apps only: see [Windows: Settings](Windows#settings). |
 
 **Profiles** (desktop apps): the button at the top right names the [profile](Configuration#profiles) the window is showing and lists them all, to show, monitor, make, rename or delete one, or **Import…** a [Viewer export](Configuration#moving-to-another-computer) from another computer as a new profile. Showing another profile changes nothing that's monitored: every tab, export and Settings then belong to it, a banner says it isn't being monitored, and **Monitor** switches the service to it (with an administrator prompt). A new profile can go straight into the welcome wizard to fill in its service details. The tray icon always follows the profile being monitored, and names it once there's more than the default; its **Profiles** menu switches too. When the router isn't one of the monitored profile's networks, the banner says so (the [wrong-network warning](Configuration#profiles)), with **Switch to** and **Remember for** buttons.
+
+## Diagnostics
+
+The help desk's first questions, and what you noticed, kept beside what DropTrace measured. The tab has a form at the top and the history below it, newest first by when it happened, each entry with **Edit** and **Delete** (which asks first).
+
+**An entry** (everything but the date optional; an entry shows only what's filled in):
+
+| Part | What it takes |
+|---|---|
+| When | A date and time (now, to start with), and **Over a period** for an end time too |
+| Steps tried | Restarted the modem and router; tried another cable; plugged a computer straight into the router; checked the lights on the NTD, NTU or modem; turned off the other devices on the network; and anything else in your words |
+| Conditions | Rain, storm, wind, heat, a power cut, work nearby, a technician's visit, and anything else |
+| What was affected | Every device, Wi-Fi only, cabled devices only, or one device |
+| The ISP | Reported it to the ISP, with its reference or ticket number; the ISP ran a line test, with what it found in your words |
+| What the lights showed | On the NTD, NTU or modem, as you saw them |
+| Notes | Up to 2,000 characters, line breaks kept |
+
+Times are in the logs' time zone, like Details' Custom period. A date in the future, an unknown choice or an empty entry is refused, naming what's wrong. At most 500 entries are kept.
+
+**In the reports:** the fault report's first section shows the latest entry (by when it happened) in full under the service details, then each earlier one as a dated line (up to 30; all of them are in the evidence pack), headed as the customer's own account. An entry whose time overlaps an incident is shown beside it, as "You noted (14 Dec 14:05): Rain; …", in the PDF, the text report and Details. Nothing says an entry caused anything: it's what you noted.
+
+**In the exports:** every entry, whole, as `diagnostics.json`: in the evidence ZIP and the Viewer export (`logs/`; the Viewer shows the tab read-only) and the AI export (`data/`, where README-AI.md marks it as the customer's account, apart from the measurements). The web page with no login leaves them out, like the service details.
+
+**Who saves them:** the monitor, always, so each change is a `DIAGNOSTICS added|edited|deleted entry N (from the desktop app | the web page | the command line)` line in the raw log, without the entry's text: the evidence shows that your record changed, and when, while what you wrote stays out of the evidence log.
+
+- **Desktop app:** saves straight away. On a system install it hands the change to the service through the requests folder ([Hardened installs](Hardened-and-Managed-Installs#the-requests-folder)), with no prompt; with `LOGS_READABLE_BY=admins` it asks for an administrator. The service must be running, and the window showing the profile being monitored.
+- **Web page:** saves while it's on, `WEB_SETTINGS` is on and you're signed in (the same as its settings, but without the settings helper, so it works in Docker and with OpenRC, runit or SysV too). Otherwise the tab is read-only, with the reason.
+- **Command line:** `droptrace diagnostics list` (or `--json`), `add`, `edit N` and `delete N`, with `--when "YYYY-MM-DD HH:MM"`, `--until`, `--step ID` and `--condition ID` (again for more; `none` clears them in an edit), `--steps-other`, `--conditions-other`, `--affected ID`, `--isp-reported`, `--isp-ref`, `--line-test`, `--line-test-notes`, `--lights` and `--notes`. `edit` changes only what's given. It goes through the requests folder like the app (root, an administrator, or the `droptrace-logs` group on Linux), so the service must be running. In Docker: `docker exec droptrace droptrace diagnostics …`. In user mode, or with `droptrace run` in a terminal, use the window or the web page.
 
 ## Downloads
 

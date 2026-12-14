@@ -84,6 +84,8 @@ Then change a config mount in `docker-compose.yml` to `- ./config:/config:ro`, a
 ```bash
 docker exec droptrace droptrace status     # what it's doing right now
 docker exec droptrace droptrace check      # every setting and where it came from
+docker exec droptrace droptrace diagnostics add --condition rain --notes "..."   # a Diagnostics entry
+docker exec droptrace droptrace diagnostics list                               # every entry
 docker logs droptrace                      # its start-up messages
 docker compose pull && docker compose up -d   # update to the latest version
 ```

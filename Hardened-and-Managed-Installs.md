@@ -68,6 +68,16 @@ The service's account can change its log folders, so what an administrator saves
 
 Inbound: nothing, unless the web page is on (`WEB_PORT`, plus `WEB_REDIRECT_PORT` 80); with `WEB_FIREWALL=on`, the firewall rule `DropTrace-web-page` then allows those ports on private and domain networks only, and on Linux they're opened in firewalld or ufw.
 
+## The requests folder
+
+`/var/lib/droptrace/requests` (Linux) and `C:\ProgramData\DropTrace\requests` (Windows) are how the desktop app and the command line ask the service for something without an administrator: a speed test, logging an update check or an update's step, or a change to a [Diagnostics](Dashboard-and-Exports#diagnostics) entry. The app never hands the service a result or a measurement.
+
+- **Who can add one:** anyone who may read the logs (Linux: the `droptrace-logs` group, the folder `1730`, so it can't be listed; Windows: users may add files only). With `LOGS_READABLE_BY=admins`, administrators only (the desktop app then uses the admin prompt).
+- **How a request is read:** a random 32-hex-digit name, opened without following links, ignored and deleted after a minute, at most 256 bytes, or 8 KB for a Diagnostics change. Speed tests and update notes take fixed values only, and the service words every log line itself.
+- **Diagnostics changes:** parsed strictly (unknown fields refused), every choice from a fixed list, every text within its limit (notes 2,000 characters, others 100–500) with control characters taken out, no dates in the future, at most 10 changes a minute and 500 entries. The answer goes in `.diagnostics-requests.json` in the log folder for the app to read.
+- **Trust:** anyone who can add requests could add, change or delete a Diagnostics entry. Entries are the person's own notes, never measurements; reports show them as the customer's account; and every change is a `DIAGNOSTICS` line in the raw log, which no request can rewrite.
+- **Docker:** the container has its own requests folder in its `/tmp` (a tmpfs, `0700`), for `docker exec` only.
+
 ## Expected footprint (for SOC analysts)
 
 **The program on Windows (MSI):**
