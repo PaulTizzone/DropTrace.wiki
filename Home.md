@@ -13,7 +13,7 @@ DropTrace logs internet dropouts as evidence your ISP will accept: it watches yo
 
 - **[Server](Server)** (Linux service and web page) · **[Docker](Docker)**
 - **[Windows](Windows)** (MSI, tray app, installer options) · **[Desktop app (Linux)](Desktop-App-Linux)**
-- **[Scripts](Scripts)** (pending a rewrite)
+- **[Scripts](Scripts)** (planned)
 
 ## Use it
 

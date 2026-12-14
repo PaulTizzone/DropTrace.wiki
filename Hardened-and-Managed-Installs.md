@@ -32,7 +32,7 @@ Every setting here also works on a normal install; these are the ones worth chan
 
 ### Example: NinjaOne (or any RMM)
 
-The RMM scripts are suspended, pending the scripts' rewrite; they'll be designed last. Deploy the MSI with your RMM's own software deployment, as below. In NinjaOne, keep secrets in a secure script variable or custom field.
+The RMM scripts aren't available yet: they'll be designed last, after the scripts' rewrite. Deploy the MSI with your RMM's own software deployment, as below. In NinjaOne, keep secrets in a secure script variable or custom field.
 
 ### Example: MSI directly
 
