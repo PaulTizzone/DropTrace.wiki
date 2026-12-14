@@ -20,7 +20,6 @@ The editions:
 
 | Column | What it means |
 |---|---|
-| **Scripts** | The [scripts edition](Scripts) (PowerShell on Windows, bash on Linux), installed as a service unless the notes say otherwise. |
 | **CLI** | The `droptrace` program installed as a service with no web page and no window (Windows: `droptrace.exe install`; Linux: `install.sh`). |
 | **Server** | The same program with its web page turned on (`install --server`, or the MSI with `WEB_PORT`). |
 | **Docker** | The container image run with the supplied `docker-compose.yml`. |
@@ -28,7 +27,7 @@ The editions:
 
 The [DropTrace Viewer](Viewer) isn't a service and keeps nothing, so it has [its own short section](#the-droptrace-viewer) rather than columns in every table.
 
-Not assessed: the RMM scripts (`DropTrace-RMM.ps1`, `scripts/rmm/`), which are [suspended](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-rmm-scripts-are-suspended), and the scripts on macOS. The Scripts columns describe the scripts as they were last released, which are [on hold for a rewrite](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-scripts-and-rmm-scripts-are-on-hold-for-a-rewrite); they'll be reassessed then.
+Not assessed: macOS, and the scripts and RMM scripts, which are pending a complete rewrite; they'll be assessed then.
 
 ## Baselines
 
@@ -40,40 +39,40 @@ The Essential Eight is a set of controls for an organisation's own Windows netwo
 
 #### 1. Application control
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| AC1 | Can be allowed by your application control rules (ISM-0843, 1490, 1656, 1657) | 1 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| AC2 | Runs only from folders standard users can't write to (ISM-1870, 1871) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| AC3 | Needs nothing on Microsoft's recommended block rules (ISM-1544) | 2 | 🟢 | N/A | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
-| AC4 | Loads no drivers (ISM-1658, 1659) | 3 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| AC1 | Can be allowed by your application control rules (ISM-0843, 1490, 1656, 1657) | 1 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| AC2 | Runs only from folders standard users can't write to (ISM-1870, 1871) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| AC3 | Needs nothing on Microsoft's recommended block rules (ISM-1544) | 2 | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
+| AC4 | Loads no drivers (ISM-1658, 1659) | 3 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
-- **AC1:** nothing is code-signed yet ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#releases-arent-code-signed)), so no rule can allow DropTrace by publisher. Workaround: allow each release by file hash (WDAC, AppLocker or fapolicyd; [how](Hardened-and-Managed-Installs#application-control)), or sign the builds you've reviewed with your own certificate and allow that. Docker: pin the image by digest (`ghcr.io/paultizzone/droptrace@sha256:…`) once you've reviewed it, since the image isn't signed either. **Scripts on Windows** need more: under WDAC, or AppLocker with script rules, unsigned PowerShell runs in Constrained Language Mode, which blocks the .NET calls the engine makes, so it doesn't run at all. Workaround: sign `DropTrace.ps1` and `install-windows.ps1` with your own certificate and allow it, or use the MSI.
-- **AC2:** the programs live in `C:\Program Files\DropTrace` and `/usr/local/bin`, the scripts in `C:\Program Files\DropTrace\scripts`, and the container's filesystem is read-only. The Windows desktop app's updater copies the MSI into an administrators-only folder and checks its hash again before running it. The dashboard window's cache in `%LOCALAPPDATA%` holds no programs.
-- **AC3:** the programs start only `w32tm.exe` and `netsh.exe` (and the MSI, `msiexec.exe`), all from System32 by full path; the scripts run Windows PowerShell 5.1. None of these is on the block rules.
-- **AC4:** pings and traceroutes use Windows' own ICMP API (or raw sockets on Linux, the system's `ping` and `traceroute` for the scripts). There's no driver or kernel module.
+- **AC1:** nothing is code-signed yet ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#releases-arent-code-signed)), so no rule can allow DropTrace by publisher. Workaround: allow each release by file hash (WDAC, AppLocker or fapolicyd; [how](Hardened-and-Managed-Installs#application-control)), or sign the builds you've reviewed with your own certificate and allow that. Docker: pin the image by digest (`ghcr.io/paultizzone/droptrace@sha256:…`) once you've reviewed it, since the image isn't signed either.
+- **AC2:** the programs live in `C:\Program Files\DropTrace` and `/usr/local/bin`, and the container's filesystem is read-only. The Windows desktop app's updater copies the MSI into an administrators-only folder and checks its hash again before running it. The dashboard window's cache in `%LOCALAPPDATA%` holds no programs.
+- **AC3:** the programs start only `w32tm.exe` and `netsh.exe` (and the MSI, `msiexec.exe`), all from System32 by full path. None of these is on the block rules.
+- **AC4:** pings and traceroutes use Windows' own ICMP API (or raw sockets on Linux). There's no driver or kernel module.
 - *Your organisation's:* validating rulesets (ISM-1582), logging allowed and blocked events (ISM-1660), and the logging and incident steps every strategy shares at ML2 and ML3 (ISM-1815, 1906, 1907, 0109, 1228, 0123, 0140, 1819).
 
 #### 2. Patch applications
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| PA1 | Found by asset discovery and vulnerability scanners (ISM-1807, 1808, 1698, 1700) | 1 | 🟡 | 🟡 | 🟢 | 🟡 | 🟢 | 🟡 | 🟢 | 🟢 | 🟡 |
-| PA2 | Updates can be deployed by your own tools, in place (ISM-1690, 1693, 1876) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| PA3 | Security fixes come out within the patch timeframes (48 hours to one month) (ISM-1690, 1693, 1876) | 1 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| PA4 | Which versions are supported is clear (ISM-1905, 0304) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| PA1 | Found by asset discovery and vulnerability scanners (ISM-1807, 1808, 1698, 1700) | 1 | 🟢 | 🟡 | 🟢 | 🟡 | 🟢 | 🟢 | 🟡 |
+| PA2 | Updates can be deployed by your own tools, in place (ISM-1690, 1693, 1876) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| PA3 | Security fixes come out within the patch timeframes (48 hours to one month) (ISM-1690, 1693, 1876) | 1 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| PA4 | Which versions are supported is clear (ISM-1905, 0304) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
-- **PA1:** on Windows the MSI and `droptrace install` both register DropTrace, with its version, under Installed apps, where inventory and vulnerability tools look. On Linux it isn't installed through a package manager, so tools that read the package database miss it, and the scripts edition registers nowhere. Workaround: scan the program with a tool that reads Go binaries (Trivy, Grype, or `govulncheck -mode=binary /usr/local/bin/droptrace`), or collect `droptrace version` with your RMM (the scripts have the same command). Container scanners find the image's Go binary as they would any other.
-- **PA2:** the MSI upgrades in place silently (`msiexec /i … /qn`, from your RMM), the Linux installer and the scripts' setup update in place when run again, and Docker updates with `docker compose pull`. Settings are kept and older files upgraded ([Updating](Updating-and-Uninstalling)). Nothing updates by itself: update checks are off by default and the service never goes online for them, so updates go through your change process.
-- **PA3:** DropTrace has one unpaid maintainer, so there's no guaranteed time to a fix; The programs have Go's standard library compiled in, so a security fix in Go itself (in its TLS or HTTP code, say) needs a new DropTrace release; CI checks for known vulnerabilities on every change, and daily against both the main branch and the latest release's own programs, so a newly published one is noticed within a day. Workaround: watch the repository's releases and advisories and scan the binaries yourself (PA1). If a fix is late, build it yourself from source with a patched Go (anyone may: [MIT License](https://github.com/PaulTizzone/droptrace/blob/main/LICENSE)), turn off what's affected (the web page, for most), or remove it. The scripts have no compiled-in libraries (they use the system's PowerShell, `ping` and `traceroute`, which your OS patching covers), but fixes to the scripts themselves wait for a release in the same way.
+- **PA1:** on Windows the MSI and `droptrace install` both register DropTrace, with its version, under Installed apps, where inventory and vulnerability tools look. On Linux it isn't installed through a package manager, so tools that read the package database miss it. Workaround: scan the program with a tool that reads Go binaries (Trivy, Grype, or `govulncheck -mode=binary /usr/local/bin/droptrace`), or collect `droptrace version` with your RMM. Container scanners find the image's Go binary as they would any other.
+- **PA2:** the MSI upgrades in place silently (`msiexec /i … /qn`, from your RMM), the Linux installer updates in place when run again, and Docker updates with `docker compose pull`. Settings are kept and older files upgraded ([Updating](Updating-and-Uninstalling)). Nothing updates by itself: update checks are off by default and the service never goes online for them, so updates go through your change process.
+- **PA3:** DropTrace has one unpaid maintainer, so there's no guaranteed time to a fix; The programs have Go's standard library compiled in, so a security fix in Go itself (in its TLS or HTTP code, say) needs a new DropTrace release; CI checks for known vulnerabilities on every change, and daily against both the main branch and the latest release's own programs, so a newly published one is noticed within a day. Workaround: watch the repository's releases and advisories and scan the binaries yourself (PA1). If a fix is late, build it yourself from source with a patched Go (anyone may: [MIT License](https://github.com/PaulTizzone/droptrace/blob/main/LICENSE)), turn off what's affected (the web page, for most), or remove it.
 - **PA4:** only the latest release is supported ([SECURITY.md](https://github.com/PaulTizzone/droptrace/blob/main/SECURITY.md)), and every edition updates in place, so "unsupported" means "not the latest". DropTrace is still pre-release.
 - *Your organisation's:* scanning schedules and patching to the timeframes (ISM-1699, 1691, 1692, 1901), removing unsupported applications, and the shared logging and incident steps.
 
 #### 3. Patch operating systems
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| PO1 | Runs on current, supported OS releases (ISM-1501, 1407) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| PO2 | Doesn't hold back OS, driver or firmware updates (ISM-1695, 1696, 1697, 1904) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| PO1 | Runs on current, supported OS releases (ISM-1501, 1407) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| PO2 | Doesn't hold back OS, driver or firmware updates (ISM-1695, 1696, 1697, 1904) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
 - **PO1:** it runs on Windows 11, Windows 10 and Server 2016–2025, and current Linux distributions; it never needs an old release. Only Windows 11 Pro, Server 2022, Debian 13, Arch Linux and RHEL 10 are tested ([Testing status](https://github.com/PaulTizzone/droptrace/blob/main/docs/testing.md)). The Linux desktop app is built on Ubuntu 22.04 so it also runs on newer ones.
 - **PO2:** it brings no drivers, firmware or OS components of its own. The dashboard window uses the system's Edge WebView2 Runtime (kept up to date by Microsoft) or the distribution's WebKitGTK, both patched with the OS. The Docker image has no operating system in it (only the program and CA certificates), so there's nothing in it to patch apart from DropTrace itself.
@@ -81,71 +80,71 @@ The Essential Eight is a set of controls for an organisation's own Windows netwo
 
 #### 4. Multi-factor authentication
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| MF1 | Adds no sign-in that goes around your own (ISM-0974, 1173) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| MF2 | The web page has MFA when reachable from the internet (ISM-1504, 1872) | 1 | N/A | N/A | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
-| MF3 | The web page has MFA on your own network (ISM-0974, 1682) | 2 | N/A | N/A | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
-| MF4 | Sign-ins to the web page are logged (ISM-1683) | 2 | N/A | N/A | N/A | N/A | 🟢 | 🟢 | 🟢 | N/A | N/A |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| MF1 | Adds no sign-in that goes around your own (ISM-0974, 1173) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| MF2 | The web page has MFA when reachable from the internet (ISM-1504, 1872) | 1 | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
+| MF3 | The web page has MFA on your own network (ISM-0974, 1682) | 2 | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
+| MF4 | Sign-ins to the web page are logged (ISM-1683) | 2 | N/A | N/A | 🟢 | 🟢 | 🟢 | N/A | N/A |
 
-- **MF1:** the scripts, the CLI and the desktop app have no login of their own: they're used by whoever is signed in to the machine, and every change that needs an administrator goes through the system's own prompt (UAC on Windows, polkit on Linux), so whatever MFA you have for signing in and elevating covers them. The one thing the desktop app may ask the service for without a prompt is a speed test (Quick, Full or Stop, never another server), which connects to `speed.cloudflare.com`; `LOGS_READABLE_BY=admins` leaves that to administrators. The web page refuses to start without a login unless `WEB_NO_LOGIN="yes"` is set, so don't set it.
+- **MF1:** the CLI and the desktop app have no login of their own: they're used by whoever is signed in to the machine, and every change that needs an administrator goes through the system's own prompt (UAC on Windows, polkit on Linux), so whatever MFA you have for signing in and elevating covers them. The one thing the desktop app may ask the service for without a prompt is a speed test (Quick, Full or Stop, never another server), which connects to `speed.cloudflare.com`; `LOGS_READABLE_BY=admins` leaves that to administrators. The web page refuses to start without a login unless `WEB_NO_LOGIN="yes"` is set, so don't set it.
 - **MF2, MF3:** the web page has one user name and password, with no second factor ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-web-pages-login-is-a-password-only)). Workaround: never forward a port to it; keep `WEB_BIND` on `127.0.0.1` and put it behind a reverse proxy that signs people in with phishing-resistant MFA (Microsoft Entra application proxy, Cloudflare Access, Authentik), with `WEB_TRUSTED_PROXY` set. Or leave the web page off (the default) and read reports on the machine.
 - **MF4:** every wrong login, every lockout and each address's sign-in (once an hour, since the browser sends the login with every request) go to DropTrace's system log (`.system.log`) and the system's log: the journal on Linux, and the Windows Application log with their own event IDs (10 signed in, 11 failed, 12 locked out), for your SIEM to collect ([details](Server#security)). What was typed is never logged. Behind an MFA proxy, collect its logs too.
 - *Your organisation's:* MFA for online services, data repositories and customers, the strength of the factors (ISM-1401), and the shared logging and incident steps.
 
 #### 5. Restrict administrative privileges
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| RA1 | The service runs with only the privileges it needs (ISM-1508) | 3 | 🟡 | 🟡 | 🟢 | 🟢 | 🟢 | 🟢 | 🟡 | 🟢 | 🟢 |
-| RA2 | Everyday use needs no administrator rights (ISM-0445, 1380) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| RA3 | Its administrator prompts can't be used to change more than its own settings | 1 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 🟡 | 🟡 |
-| RA4 | Installing and updating doesn't need a privileged account to browse the web (ISM-1175) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| RA5 | Its service account has no password to manage (ISM-1685) | 2 | N/A | N/A | 🟢 | 🟢 | 🟢 | 🟢 | N/A | 🟢 | 🟢 |
-| RA6 | Works with memory integrity, LSA protection and Credential Guard (ISM-1896, 1861, 1686, 1897) | 3 | 🟢 | N/A | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| RA1 | The service runs with only the privileges it needs (ISM-1508) | 3 | 🟢 | 🟢 | 🟢 | 🟢 | 🟡 | 🟢 | 🟢 |
+| RA2 | Everyday use needs no administrator rights (ISM-0445, 1380) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| RA3 | Its administrator prompts can't be used to change more than its own settings | 1 | N/A | N/A | N/A | N/A | N/A | 🟡 | 🟡 |
+| RA4 | Installing and updating doesn't need a privileged account to browse the web (ISM-1175) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| RA5 | Its service account has no password to manage (ISM-1685) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | N/A | 🟢 | 🟢 |
+| RA6 | Works with memory integrity, LSA protection and Credential Guard (ISM-1896, 1861, 1686, 1897) | 3 | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
 
-- **RA1:** the program's service runs as its own unprivileged account: `NT SERVICE\droptrace` on Windows, and the `droptrace` system user with only the two capabilities it needs (raw sockets and ports below 1024) on Linux. The **scripts** service runs as SYSTEM on Windows and as root (fenced in by systemd) on Linux ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-scripts-linux-service-runs-as-root)). Workaround: install the scripts per user (they then run as that person, only while they're signed in), or use the program. **Docker** runs as root inside the container, with every capability but those two dropped, no way to gain more and a read-only filesystem ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside)). Workaround: run it on a host or VM set aside for it, with the Compose file's settings kept; or run the server edition directly on the host instead.
+- **RA1:** the program's service runs as its own unprivileged account: `NT SERVICE\droptrace` on Windows, and the `droptrace` system user with only the two capabilities it needs (raw sockets and ports below 1024) on Linux. **Docker** runs as root inside the container, with every capability but those two dropped, no way to gain more and a read-only filesystem ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside)). Workaround: run it on a host or VM set aside for it, with the Compose file's settings kept; or run the server edition directly on the host instead.
 - **RA2:** viewing the dashboard, the tray icon, `droptrace status` and exports need no administrator rights (with the default `LOGS_READABLE_BY=users`); the web page changes settings only for someone signed in to it, through a confined helper, and is read-only with `WEB_SETTINGS=off`. Only changing settings and installing need them. With `LOGS_READABLE_BY=admins` only administrators can read the logs, by design.
 - **RA3:** saving settings in the desktop app opens an administrator prompt, and the prompt can't show what's being saved ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-administrator-prompt-doesnt-show-whats-being-saved)). The program run through it only saves DropTrace's own settings, through the same checks as `droptrace set`. Workaround: on managed machines install without the tray app (`TRAY=0`), change settings as an administrator with `droptrace set`, and never approve a DropTrace prompt you didn't start.
-- **RA4:** every edition can be installed from files downloaded beforehand by a normal account: the MSI through your RMM's software deployment, the Windows program with `droptrace.exe install`, the Linux program with `sudo ./droptrace-linux-<cpu> install` (then `desktop-install` for the desktop app), the scripts from their ZIP. Check downloads against the release's signed `SHA256SUMS` ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/SIGNING.md#signed-checksums)). The one-line installers (`curl … | sudo sh`, `irm … | iex`) download as an administrator, so don't use them on managed machines. The desktop app's updater downloads as the signed-in person and only installs as an administrator.
-- **RA5:** the program's service accounts (the Windows virtual account, the Linux system user) have no password and can't sign in. The scripts use the built-in SYSTEM or root, and Docker has no account of its own on the host.
+- **RA4:** every edition can be installed from files downloaded beforehand by a normal account: the MSI through your RMM's software deployment, the Windows program with `droptrace.exe install`, the Linux program with `sudo ./droptrace-linux-<cpu> install` (then `desktop-install` for the desktop app). Check downloads against the release's signed `SHA256SUMS` ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/SIGNING.md#signed-checksums)). The one-line installers (`curl … | sudo sh`, `irm … | iex`) download as an administrator, so don't use them on managed machines. The desktop app's updater downloads as the signed-in person and only installs as an administrator.
+- **RA5:** the program's service accounts (the Windows virtual account, the Linux system user) have no password and can't sign in. Docker has no account of its own on the host.
 - **RA6:** DropTrace has no drivers and never touches credentials or LSASS, so these protections don't affect it. Not yet tested with them turned on.
 - *Your organisation's:* approving, reviewing and expiring privileged access, privileged environments, jump servers, just-in-time administration, logging privileged access, and the shared logging and incident steps.
 
 #### 6. Restrict Microsoft Office macros
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| OM1 | Uses or produces no Office macros (ISM-1671, 1488, 1673) | 1 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| OM1 | Uses or produces no Office macros (ISM-1671, 1488, 1673) | 1 | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 
 - **OM1:** DropTrace doesn't use Office. Its CSV exports, which people often open in Excel, contain no macros, and any cell starting with `=`, `+`, `-` or `@` is prefixed with `'` so it can't run as a formula.
 
 #### 7. User application hardening
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| UA1 | No Internet Explorer, Java or web adverts (ISM-1654, 1486, 1485) | 1 | N/A | N/A | N/A | N/A | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| UA2 | The web page works in a hardened browser (ISM-1412, 1585) | 2 | N/A | N/A | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
-| UA3 | Its PDF reports are safe in hardened PDF software (ISM-1670, 1860) | 2 | N/A | N/A | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| UA4 | Needs neither .NET Framework 3.5 nor PowerShell 2.0 (ISM-1655, 1621) | 3 | 🟢 | N/A | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
-| UA5 | Runs under PowerShell Constrained Language Mode (ISM-1622) | 3 | 🟡 | N/A | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
-| UA6 | Works with PowerShell and command-line logging, and puts no secrets on a command line (ISM-1623, 1889) | 3 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| UA7 | Its own logs can't be changed by standard users (ISM-1815) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| UA1 | No Internet Explorer, Java or web adverts (ISM-1654, 1486, 1485) | 1 | N/A | N/A | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| UA2 | The web page works in a hardened browser (ISM-1412, 1585) | 2 | N/A | N/A | 🟡 | 🟡 | 🟡 | N/A | N/A |
+| UA3 | Its PDF reports are safe in hardened PDF software (ISM-1670, 1860) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| UA4 | Needs neither .NET Framework 3.5 nor PowerShell 2.0 (ISM-1655, 1621) | 3 | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
+| UA5 | Runs under PowerShell Constrained Language Mode (ISM-1622) | 3 | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
+| UA6 | Works with PowerShell and command-line logging, and puts no secrets on a command line (ISM-1623, 1889) | 3 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| UA7 | Its own logs can't be changed by standard users (ISM-1815) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
 - **UA1:** the dashboard window is Edge WebView2 (Chromium) on Windows and WebKitGTK on Linux, never Internet Explorer. It shows only DropTrace's own page and opens links in your browser. The web page has no adverts, plugins or outside scripts, and sends a content security policy.
 - **UA2:** the page itself needs nothing a hardened browser blocks. But its default certificate is self-signed, so the browser warns once, and a hardened browser usually won't let people click past a certificate warning. Workaround: give it a certificate your machines trust (`WEB_CERT`, `WEB_KEY`, from your own certificate authority), or put it behind a reverse proxy that has one.
 - **UA3:** the reports contain only text, tables and drawings: no JavaScript, forms or embedded files.
-- **UA4:** the programs don't use .NET or PowerShell (the MSI's custom actions run `droptrace.exe` itself). The scripts need Windows PowerShell 5.1, which runs on .NET Framework 4.
-- **UA5:** the programs never run PowerShell, at install or after. The scripts don't work in Constrained Language Mode, which unsigned scripts get under application control (see AC1). Workaround: sign them with your own certificate (they then run in Full Language Mode), or use the MSI. `install.ps1`, the optional Windows installer for the program, is unsigned too: deploy the MSI instead.
-- **UA6:** secrets (the webhook URL, the web page's password) are read from standard input or a protected file, never from the command line ([how](Hardened-and-Managed-Installs#locked-down-settings)), and child processes are started by full path. The scripts' once-a-second loop calls .NET instead of cmdlets so that module logging isn't flooded with an event a second; script block logging still records the whole script. In Docker the password is typed with `read -s` into a private `.env` file or the environment, never on the `docker` command line ([how](Docker#docker-compose-recommended)).
+- **UA4:** the programs don't use .NET or PowerShell (the MSI's custom actions run `droptrace.exe` itself).
+- **UA5:** the programs never run PowerShell, at install or after. `install.ps1`, the optional Windows installer for the program, is unsigned too: deploy the MSI instead.
+- **UA6:** secrets (the webhook URL, the web page's password) are read from standard input or a protected file, never from the command line ([how](Hardened-and-Managed-Installs#locked-down-settings)), and child processes are started by full path. In Docker the password is typed with `read -s` into a private `.env` file or the environment, never on the `docker` command line ([how](Docker#docker-compose-recommended)).
 - **UA7:** only the service and administrators can change the logs, which are the evidence for your ISP; with `LOGS_READABLE_BY=admins` standard users can't read them either. Docker's logs are in `./data` on the host: protect that folder there.
 - *Your organisation's:* hardening browsers, Office and PDF software, and central logging of PowerShell and process creation.
 
 #### 8. Regular backups
 
-| | Requirement | ML | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| BK1 | Its settings and data back up and restore as ordinary files (ISM-1511, 1810, 1515) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| | Requirement | ML | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|---|
+| BK1 | Its settings and data back up and restore as ordinary files (ISM-1511, 1810, 1515) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
 - **BK1:** everything is plain text and JSON files in two documented folders (the config and the logs; `./config` and `./data` for Docker), with no database, so a file backup taken at any moment restores cleanly. `secrets.conf` holds the webhook URL and the web password's hash, so protect backups that include it. After restoring onto a fresh install, run the installer again to put the folders' permissions back.
 - *Your organisation's:* the rest of this strategy.
@@ -163,7 +162,7 @@ The Essential Eight rows above give the ISM controls they map to. Beyond those, 
 | IS5 | Code reviewed by people, and independent security testing | 🟡 |
 | IS6 | Static analysis and vulnerability checks in development | 🟢 |
 
-- **IS1:** the web page is off unless turned on and needs a login when it is (it opens no firewall ports unless `WEB_FIREWALL=on`, and then only its own), the services run with least privilege (except the scripts and Docker: see RA1), secrets stay off command lines, and every locked-down option is in [Hardened and managed installs](Hardened-and-Managed-Installs).
+- **IS1:** the web page is off unless turned on and needs a login when it is (it opens no firewall ports unless `WEB_FIREWALL=on`, and then only its own), the services run with least privilege (except Docker: see RA1), secrets stay off command lines, and every locked-down option is in [Hardened and managed installs](Hardened-and-Managed-Installs).
 - **IS2:** [SECURITY.md](https://github.com/PaulTizzone/droptrace/blob/main/SECURITY.md) is the policy, and reports go privately through GitHub's private vulnerability reporting, which is turned on.
 - **IS3:** every release file, and the Docker image, carries build provenance signed with Sigstore, which proves it was built by this repository's release workflow from the tagged source: `gh attestation verify FILE --repo PaulTizzone/droptrace` ([more](https://github.com/PaulTizzone/droptrace/blob/main/docs/SIGNING.md)). That isn't code signing, which Windows and application control need (AC1).
 - **IS4:** each release has an SPDX SBOM (`droptrace-vX.Y.Z.spdx.json`), and the Docker image carries one. It's short: the programs use only Go's standard library (no outside packages; the GTK and WebView2 libraries come from the system).
@@ -174,17 +173,17 @@ The Essential Eight rows above give the ISM controls they map to. Beyond those, 
 
 The [CIS Controls](https://www.cisecurity.org/controls) v8 safeguards that touch installed software.
 
-| | Safeguard | Scripts Win | Scripts Linux | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CS1 | 2.1 Software inventory | 🟡 | 🟡 | 🟢 | 🟡 | 🟢 | 🟡 | 🟢 | 🟢 | 🟡 |
-| CS2 | 2.5 Allowlist authorised software | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| CS3 | 2.7 Allowlist authorised scripts | 🟡 | 🟡 | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
-| CS4 | 4.1 Secure configuration process | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| CS5 | 4.8 Unnecessary services off | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| CS6 | 8.2 Audit logs collected | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| CS7 | 16.4, 16.5 Third-party components inventoried and current | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| CS8 | 16.12 Code-level security checks | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| CS9 | 16.13 Application penetration testing | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| | Safeguard | CLI Win | CLI Linux | Server Win | Server Linux | Docker | GUI Win | GUI Linux |
+|---|---|---|---|---|---|---|---|---|
+| CS1 | 2.1 Software inventory | 🟢 | 🟡 | 🟢 | 🟡 | 🟢 | 🟢 | 🟡 |
+| CS2 | 2.5 Allowlist authorised software | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| CS3 | 2.7 Allowlist authorised scripts | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| CS4 | 4.1 Secure configuration process | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| CS5 | 4.8 Unnecessary services off | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| CS6 | 8.2 Audit logs collected | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| CS7 | 16.4, 16.5 Third-party components inventoried and current | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| CS8 | 16.12 Code-level security checks | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| CS9 | 16.13 Application penetration testing | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 
 - **CS1, CS2, CS3:** as PA1 and AC1.
 - **CS4:** [Hardened and managed installs](Hardened-and-Managed-Installs) lists every setting for a locked-down install, and everything DropTrace connects to and leaves on a machine.
@@ -323,15 +322,14 @@ Every control that isn't met, with its workaround. Details are in the notes unde
 
 | Control | Editions | Mark | Workaround |
 |---|---|---|---|
-| AC1, CS2, VW1 Allowed by application control | All | 🟡 | Allow by hash (Docker: by digest), or sign it yourself. Windows scripts: sign them yourself, or use the MSI |
+| AC1, CS2, VW1 Allowed by application control | All | 🟡 | Allow by hash (Docker: by digest), or sign it yourself. `install.ps1` is unsigned: deploy the MSI instead |
 | VW2 Viewer runs from a protected folder | Viewer | 🟡 | Copy it to a protected folder, or use `droptrace viewer` from an installed edition |
-| PA1, CS1 Found by scanners | Scripts, Linux programs | 🟡 | Scan the Go binary (Trivy, Grype, govulncheck), or collect `droptrace version` with your RMM |
+| PA1, CS1 Found by scanners | Linux programs | 🟡 | Scan the Go binary (Trivy, Grype, govulncheck), or collect `droptrace version` with your RMM |
 | PA3 Fixes within patch timeframes | All | 🟡 | Watch releases and advisories; build a fix yourself, turn off what's affected, or remove it |
 | MF2, MF3, WA6 MFA on the web page | Server, Docker | 🟡 | Keep it off, or behind a reverse proxy with phishing-resistant MFA |
-| RA1 Service least privilege | Scripts, Docker | 🟡 | Scripts: install per user, or use the program. Docker: a dedicated host, or the server edition on the host |
+| RA1 Service least privilege | Docker | 🟡 | A dedicated host, or the server edition on the host |
 | RA3 Administrator prompt shows what changes | GUI | 🟡 | `TRAY=0` and `droptrace set` as an administrator; approve only prompts you started |
 | UA2, WA2 Trusted certificate, HSTS | Server, Docker | 🟡 | Your own certificate, or a reverse proxy |
-| UA5, CS3 Constrained Language Mode, script allowlisting | Scripts (Windows) | 🟡 | Sign them yourself, or use the MSI |
 | IS5, SD7, CS9, VW7 Human review, independent testing | All | 🟡 | Review it yourselves, or commission a review or penetration test |
 | SD1 Separation of duties in development | All | 🟡 | Weigh it with IS5 |
 | SD2, SC7 Second reviewer | All | 🟡 | Pin the release or commit you reviewed |

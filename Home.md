@@ -7,13 +7,13 @@ DropTrace logs internet dropouts as evidence your ISP will accept: it watches yo
 ## Start here
 
 - **[Features](Features)**: everything it does.
-- **[Editions](Editions)**: CLI, Server, Desktop app, Viewer and Scripts, what each includes, and which to pick.
+- **[Editions](Editions)**: CLI, Server, Desktop app and Viewer, what each includes, and which to pick.
 
 ## Install and run
 
 - **[Server](Server)** (Linux service and web page) · **[Docker](Docker)**
 - **[Windows](Windows)** (MSI, tray app, installer options) · **[Desktop app (Linux)](Desktop-App-Linux)**
-- **[Scripts](Scripts)** (on hold)
+- **[Scripts](Scripts)** (pending a rewrite)
 
 ## Use it
 

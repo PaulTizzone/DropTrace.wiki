@@ -6,8 +6,6 @@ For MSPs and anyone deploying DropTrace to machines under application control, a
 
 **Use the program (the MSI on Windows, `install.sh` on Linux) for managed fleets.** It's one executable plus the tray app, runs as a low-privilege service, and needs no scripts at run time.
 
-The [scripts edition](Scripts) is for unmanaged or one-off machines. Under application control (WDAC, or AppLocker with script rules) unsigned PowerShell runs in Constrained Language Mode, which blocks the .NET calls the engine needs, so it won't run there until the scripts are signed.
-
 ## Locked-down settings
 
 Every setting here also works on a normal install; these are the ones worth changing for a managed or shared machine.
@@ -16,7 +14,7 @@ Every setting here also works on a normal install; these are the ones worth chan
 |---|---|---|
 | `DNS_SERVERS` | `system` | By default DropTrace also asks 1.1.1.1 and 8.8.8.8 directly every 30 seconds, which tells "only your DNS is down" apart from a real outage. Many managed networks only allow DNS to their own resolvers or a filtering service, so those queries fail (false DNS alerts) and can look like a filter bypass. `system` asks only the machine's own DNS servers. Both work; the default suits home users. |
 | `LOGS_READABLE_BY` | `admins` | The logs, live status and settings show the public IP, router, route and Wi-Fi name. `admins` lets only administrators (root) and the service read them, and only they can ask the service for a speed test. The tray app and dashboard window then only say so (a grey icon, no notifications), so pair it with `TRAY=0`; `check` warns when it still starts at sign-in. |
-| `TRAY` (MSI only) | `0` | No tray icon at sign-in. Status comes from the RMM script or `droptrace status` as an administrator. |
+| `TRAY` (MSI only) | `0` | No tray icon at sign-in. Status comes from `droptrace status` as an administrator. |
 | `WEB_PORT` | `0` (the default) | Nothing listens on the network. If you do turn the web page on (at install, with `set`, or in the desktop app's Settings → **Web page**, which needs an administrator to save), it needs a login (`WEB_USER`, and a password set with `droptrace web-password` or in Settings, kept only as a hash) and won't start without one; leave `WEB_NO_LOGIN` at `no`. To stop people turning it on from the desktop app, keep them off the administrators group: saving any setting needs an administrator. |
 | `WEB_SETTINGS` | `off` | With the web page on, someone signed in can change the settings and profiles (fenced in: never the page's HTTPS, ports, firewall rule or login, nor logs; the save is made by a helper the system confines to DropTrace's folders: [Settings from the web page](Server#settings-from-the-web-page)). `off` makes the page read-only, so its login can't change anything. MSI property `WEB_SETTINGS=off`. |
 | `WEB_FIREWALL` | `off` (the default) | Leaves the firewall entirely to you. `on` (`install --firewall`, MSI `WEB_FIREWALL=on`) adds DropTrace's own rule (`DropTrace-web-page` in Windows Firewall) or opens the ports in firewalld or ufw, at install and when the ports change. |
@@ -30,21 +28,11 @@ Every setting here also works on a normal install; these are the ones worth chan
 "WEBHOOK_URL=https://ntfy.example.com/acme" | & "$env:ProgramFiles\DropTrace\droptrace.exe" set --stdin
 ```
 
-`DropTrace-RMM.ps1` and `install.ps1` do this for you when the secrets are in `-Settings`. The desktop app's Settings page hands a typed secret to its administrator prompt through a file in `C:\ProgramData\DropTrace\pending\`, not the command line. In NinjaOne, keep them in a secure script variable or custom field rather than typed into the script.
+`install.ps1` does this for you when the secrets are in `-Settings`. The desktop app's Settings page hands a typed secret to its administrator prompt through a file in `C:\ProgramData\DropTrace\pending\`, not the command line.
 
 ### Example: NinjaOne (or any RMM)
 
-> [!WARNING]
-> **The RMM scripts are suspended: don't use them until further notice.** `DropTrace-RMM.ps1` and the scripts in `scripts/rmm/` are being reviewed and their requirements rewritten; reviews found problems in them that aren't fixed yet (see [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-rmm-scripts-are-suspended)). Deploy the MSI with your RMM's own software deployment instead (`msiexec /i ... /qn TRAY=0 ...`, below).
-
-Once it's back (no release includes it until the rewrite), paste `DropTrace-RMM.ps1` as one script, with script variables `Action` and `Settings`, then run:
-
-```powershell
-.\DropTrace-RMM.ps1 -Action Install -NoTray -Settings "DNS_SERVERS=system; LOGS_READABLE_BY=admins; KEEP_DAYS=180"
-.\DropTrace-RMM.ps1 -Action HealthCheck -NinjaField dropTraceStatus
-```
-
-The script installs only the MSI whose SHA-256 is written into it, and fails cleanly (exit code `2`) on an unknown action or a setting value containing `"`. More: [RMM script](Windows#rmm-script-ninjaone-and-others).
+The RMM scripts are suspended, pending the scripts' rewrite; they'll be designed last. Deploy the MSI with your RMM's own software deployment, as below. In NinjaOne, keep secrets in a secure script variable or custom field.
 
 ### Example: MSI directly
 
@@ -103,8 +91,6 @@ Inbound: nothing, unless the web page is on (`WEB_PORT`, plus `WEB_REDIRECT_PORT
 **The [Viewer](Viewer)** (`droptrace viewer`, or the portable `droptrace-viewer`), only while someone has it open: it unpacks the file into a private folder in the user's temp folder (`droptrace-viewer-*`, deleted when it closes), and on Windows shows a WebView2 window with its cache in that same folder. Where it uses the browser instead (Linux, or Windows without WebView2), it listens on `127.0.0.1` only, on a random port, behind a one-time key, and stops a few minutes after the page is closed. It makes no outbound connections and needs no administrator rights.
 
 **The analysis cache:** the desktop app, the CLI's reports and exports, and the Viewer keep what the analyser worked out from finished days' raw logs in the user's own cache folder (`%LOCALAPPDATA%\droptrace\analysis`, `~/.cache/droptrace/analysis`, `~/Library/Caches/droptrace/analysis`): one gzipped JSON file per day, readable only by that user, deleted after 60 days unused. It isn't evidence and can be deleted at any time. The service, Docker, and anything run as root, SYSTEM or a service account keep it in memory only, and the service works out at most two days at a time, so a report after a restart stays small (a week of logs: about 70 MB at its peak).
-
-**The scripts edition on Windows:** `C:\Program Files\DropTrace\scripts\` (`DropTrace.ps1`, `droptrace.cmd`, on the machine `PATH`), config and logs in `C:\ProgramData\DropTrace\`, and a visible scheduled task `\DropTrace\droptrace` running `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\Program Files\DropTrace\scripts\DropTrace.ps1" run` as SYSTEM at startup. It starts no child processes: pings and traceroutes use .NET's own ping class, and its once-a-second loop calls .NET rather than cmdlets, which keeps PowerShell module logging (event 4103) from writing an event every second; script block logging (4104) still records the script, so keep it on and forwarded. `LOGS_READABLE_BY=admins` works there too (`-LogsReadableBy admins` in the RMM install script). `-ExecutionPolicy Bypass` stays until the scripts are signed.
 
 ## Application control
 

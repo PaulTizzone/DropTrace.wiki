@@ -35,7 +35,7 @@ Left out: your name and service number (the ISP's name and connection type stay)
 
 It's about 1–2 MB a day, and the raw logs inside are about 13 MB a day unpacked. Some AIs take less, and some can't open a ZIP at all: pick a shorter period, or unpack it and upload `README-AI.md`, `report.json`, `summary.txt` and the `tables/` first. An AI that can run code reads the raw logs best that way, and the guide tells it so. What it says is its own reading, not DropTrace's: check it against the report.
 
-The report's numbers are worked out from the raw logs by the analyser that writes the events log ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/logs.md#the-log-files)). Days logged by the [scripts](Scripts) are in the earlier log format until their rewrite, so they appear in the ZIP and the log views but not in the charts and totals.
+The report's numbers are worked out from the raw logs by the analyser that writes the events log ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/logs.md#the-log-files)).
 
 ## Update banner
 

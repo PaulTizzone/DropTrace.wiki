@@ -5,9 +5,9 @@ On Windows, DropTrace is:
 
 - **A Windows service** (`droptrace`) that does the monitoring, all the time, from boot, whether anyone's signed in or not.
 - **A tray icon** that shows how the connection is doing and opens the **dashboard**: graphs, every dropout with a verdict on **where** it happened, the logs, and exports to PDF, ZIP or text. It's the same dashboard as the server edition's web page, in its own window.
-- **A Settings page** that changes everything in the same plain config file every edition and the scripts use. Saving asks for an administrator (UAC).
+- **A Settings page** that changes everything in the same plain config file every edition uses. Saving asks for an administrator (UAC).
 - **No web server, no open ports** unless you turn on the [web page](Server) (`WEB_PORT`). The window reads the logs on this computer directly.
-- **An MSI installer** that installs and removes cleanly through Windows, with options for silent installs, and **one copy-and-paste script** for NinjaOne and other RMM tools.
+- **An MSI installer** that installs and removes cleanly through Windows, with options for silent installs.
 
 It runs on Windows 10, Windows 11 and Windows Server 2016 or later, on x64 and ARM64.
 
@@ -49,13 +49,13 @@ The secrets (`WEBHOOK_URL`, the web page's password) aren't installer settings: 
 
 Once the login is set, `droptrace web-password` alone changes the password.
 
-(`install.ps1 -Settings` and the [RMM script](#rmm-script-ninjaone-and-others) do this for you.)
+(`install.ps1 -Settings` does this for you.)
 
 **CLI only:** download `droptrace-windows-amd64.exe` (or `-arm64.exe`), rename it `droptrace.exe`, and in an administrator PowerShell run `.\droptrace.exe install`. That installs the service with no tray icon or window; everything else is the [`droptrace` command](https://github.com/PaulTizzone/droptrace/blob/main/docs/commands.md). The MSI is still the tidier way on most machines (use `TRAY=0` for no tray icon).
 
 **Portable:** `DropTrace-vX.Y.Z-x64.zip` has both programs and the WebView2 loader, to run without installing.
 
-The dashboard window uses the **Microsoft Edge WebView2 Runtime**, which comes with Windows 11 and up-to-date Windows 10. On Windows Server 2016 and 2019 it usually isn't there: `install.ps1` and the RMM script install it, and the tray app offers to if it's missing. The service doesn't need it.
+The dashboard window uses the **Microsoft Edge WebView2 Runtime**, which comes with Windows 11 and up-to-date Windows 10. On Windows Server 2016 and 2019 it usually isn't there: `install.ps1` installs it, and the tray app offers to if it's missing. The service doesn't need it.
 
 ## The tray icon and dashboard
 
@@ -114,44 +114,6 @@ msiexec /i DropTrace-v1.0.0-x64.msi /qn CONFIG_FILE="\\fileserver\it\droptrace.c
 msiexec /x DropTrace-v1.0.0-x64.msi /qn PURGE=1
 ```
 
-## RMM script (NinjaOne and others)
-
-> [!WARNING]
-> **The RMM scripts are suspended: don't use them until further notice.** This script and the ones in `scripts/rmm/` are being reviewed and their requirements rewritten; reviews found problems in them that aren't fixed yet (see [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-rmm-scripts-are-suspended)). Until then, deploy the MSI with your RMM's own software deployment (`msiexec /i ... /qn TRAY=0 ...`).
-
-`DropTrace-RMM.ps1` ([on hold](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-scripts-and-rmm-scripts-are-on-hold-for-a-rewrite), and in no release until its rewrite) is one self-contained script for the desktop app: paste the whole file in as a single script in your RMM. Choose what it does with `-Action`, or in NinjaOne with a script variable called **Action** (a drop-down works well). Every parameter can also be a NinjaOne script variable with the same name. It relaunches itself as 64-bit PowerShell when a 32-bit agent starts it.
-
-| Action | What it does |
-|---|---|
-| `Install` / `Upgrade` | Downloads the MSI of the script's own release for the device, checks it against the SHA-256 written into the script, installs the WebView2 Runtime if the tray app will need it, and installs. `-Settings` apply to a new config only, except `WEBHOOK_URL` and `WEB_PASSWORD`, which are always saved (piped to `droptrace set --stdin`, never on a command line). |
-| `Repair` | Reinstalls the installed version. |
-| `Uninstall` | Removes it. `-Purge` also deletes the config and logs. |
-| `Status` | Service state, the connection right now, today's dropouts. `-NinjaField` writes a one-line summary to a NinjaOne text custom field. |
-| `HealthCheck` | Like Status, but exits 1 if anything's wrong: service not running, not recording, settings problems, clock not synced, low disk. Good for a NinjaOne condition. |
-| `Start`, `Stop`, `Restart` | Control the service. |
-| `DumpLogs` | Saves the last `-Days` days (default 7) as a ZIP (PDF report, tables and logs) to `-OutputPath` (default `C:\ProgramData\DropTrace\exports`). |
-| `SetConfig` | Changes settings: `-Settings "KEY=value; KEY=value"`. Only those lines of the config change, and the service restarts. Secrets are piped in, not passed on a command line. |
-| `GetConfig` | Shows every setting and where it came from. |
-| `TestWebhook` | Sends a test alert. |
-| `Version` | The installed version, the version this script installs, and the latest release. |
-
-A value can't contain a double quote (`"`); the script stops with an error rather than changing it. In NinjaOne, keep secrets such as `WEBHOOK_URL` in a secure script variable or custom field rather than typed into the script.
-
-Other parameters: `-NoTray`, `-ServiceAccount LocalSystem`, and `-MsiSource \\server\share\file.msi` (install from your own copy instead of GitHub).
-
-**Each release's copy is pinned to that release.** The release build writes its version and the SHA-256 of its MSIs into the script, so the copy in your RMM installs exactly those files, even if the files on GitHub were later replaced (the `SHA256SUMS` beside them would be replaced too, so it can't catch that). To upgrade, paste in the newer release's copy. `-ReleaseTag v1.0.1` for another version, or the unpinned copy in the repository, only downloads with `-AllowUnpinned`, and is then checked against that release's `SHA256SUMS`.
-
-**Exit codes:** `0` OK, `1` a problem was found (use it as an alert condition), `2` the action failed or DropTrace isn't installed.
-
-```powershell
-.\DropTrace-RMM.ps1 -Action Install -NoTray -Settings "WEBHOOK_URL=https://ntfy.sh/acme; KEEP_DAYS=180"
-.\DropTrace-RMM.ps1 -Action HealthCheck -NinjaField dropTraceStatus
-.\DropTrace-RMM.ps1 -Action DumpLogs -Days 30
-.\DropTrace-RMM.ps1 -Action SetConfig -Settings "HOP_COUNT=4; LATENCY_HIGH=200"
-```
-
-For machines where you'd rather install nothing but a script, the [scripts edition](Scripts) has its own RMM scripts. Use one or the other on a machine, not both: the scripts refuse to start while the program's service is installed.
-
 ## Windows extras
 
 The Windows edition also records things only Windows reports to it:
@@ -167,7 +129,7 @@ The Windows edition also records things only Windows reports to it:
 | **Windows** | Windows 10 (1709 or later, 22H2 recommended), Windows 11, Windows Server 2016, 2019, 2022 and 2025 |
 | **CPUs** | x64 and ARM64 |
 | **Tested on** | Windows 11 Pro and Windows Server 2022, x64, only. The rest should work but isn't tested: see [Testing status](https://github.com/PaulTizzone/droptrace/blob/main/docs/testing.md). |
-| **Server Core** | The service, commands and RMM script work; there's no tray icon or dashboard window. Use `droptrace collect` or the RMM script's `DumpLogs` for reports. |
+| **Server Core** | The service and commands work; there's no tray icon or dashboard window. Use `droptrace export` for reports. |
 
 Windows 7, 8 and Server 2012 aren't supported: Go no longer supports them.
 
