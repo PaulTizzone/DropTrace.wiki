@@ -20,6 +20,7 @@
 
 **Security**
 - [Hardened installs](Hardened-and-Managed-Installs)
+- [Network lockdown](Network-Lockdown)
 - [Caution](Caution)
 - [Security baselines](Security-Baselines)
 

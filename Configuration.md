@@ -220,7 +220,9 @@ The steps you've already tried (restarting the modem and router, another cable a
 
 ## Removed in v1.0
 
-`DROP_AFTER` (now `EVENT_DROPOUT`), `DEGRADED_LOSS`, `DEGRADED_LATENCY`, `DEGRADED_JITTER` (now the quality rules, `LATENCY_HIGH` and `JITTER_HIGH`), `WEBHOOK_EVENTS` (now `WEBHOOK_SEVERITY`), `TARGET` (use `TARGETS`), and `TRACE_PROTOCOL`. They're ignored, and `check` says so.
+`DROP_AFTER` (now `EVENT_DROPOUT`), `DEGRADED_LOSS`, `DEGRADED_LATENCY`, `DEGRADED_JITTER` (now the quality rules, `LATENCY_HIGH` and `JITTER_HIGH`), `WEBHOOK_EVENTS` (now `WEBHOOK_SEVERITY`), `TARGET` (use `TARGETS`), and `TRACE_PROTOCOL`. They're ignored, and `check` and Settings say so.
+
+**Taking them out of the files:** the note at the top of Settings has a **Remove …** button naming them, or run `sudo droptrace set --clear-removed` (Windows, in an administrator terminal: `droptrace.exe set --clear-removed`). It's a save like any other: it needs an administrator (from the web page, `WEB_SETTINGS` on), restarts the service, and the raw log's `SETTINGS CHANGED` line names the settings taken out. Only those lines go, in every config file they're in; the rest of each file is left as it was. A name DropTrace doesn't know at all (perhaps a typo of a real setting) is kept, with its own note, so you can fix it rather than lose it. With none left, the command says there was nothing to clear. In Docker the settings come from `docker-compose.yml` and the environment: remove them there.
 
 ## Profiles
 
