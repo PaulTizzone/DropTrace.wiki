@@ -52,4 +52,4 @@ The container runs on the host's network or its own bridge, as set in `docker-co
 
 ## Checking it
 
-After applying the rules, `droptrace check` reports each check that can't reach its destination, and the dashboard's What was measured card shows which checks ran. Test with the rules in place before relying on them: a rule that blocks the pings makes every minute look like a dropout.
+After applying the rules, `droptrace check` says whether the first target answers a ping (and any `LAN_ADDRESSES`), and the logs show each DNS, TCP and public IP check that fails. Test with the rules in place before relying on them: a rule that blocks the pings makes every minute look like a dropout.
