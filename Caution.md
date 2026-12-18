@@ -2,7 +2,7 @@ The short version is the Caution box in the [README](https://github.com/PaulTizz
 
 ## Use at your own risk
 
-- DropTrace is released under the [MIT licence](https://github.com/PaulTizzone/droptrace/blob/main/LICENSE): anyone may use, copy, change, sell or redistribute it, for any purpose, as long as the copyright notice and licence are kept with it.
+- DropTrace is released under the [GNU GPL, version 3 or later](https://github.com/PaulTizzone/droptrace/blob/main/LICENSE) ([notice](https://github.com/PaulTizzone/droptrace/blob/main/NOTICE)): anyone may use, copy, change or redistribute it, for any purpose, and anyone who passes on a copy, changed or not, must pass on its source under the same licence. v0.7.2-beta and earlier were released under the MIT licence.
 - It comes with **no warranty of any kind**. The repository owner takes no responsibility for any problems, damage or loss that come from using it.
 - Review the code yourself before you deploy it, especially anything that runs as root or administrator (the service, the installers, the helper that saves settings).
 - The code was written entirely by AI and reviewed only by AI (other instances of Claude, and Gemini). No person has reviewed it line by line.
