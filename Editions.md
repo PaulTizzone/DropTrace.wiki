@@ -35,9 +35,9 @@ The [`droptrace` command](https://github.com/PaulTizzone/droptrace/blob/main/doc
 
 ## Server
 
-The CLI installed as a service (systemd, OpenRC, runit or SysV on Linux; a Windows service), recording from boot. It sends [alerts](Configuration#alerts) by webhook, and its read-only web page shows the [dashboard](Dashboard-and-Exports) and every download in any browser, over HTTPS (a self-signed certificate, or your own) with a login.
+The CLI installed as a service (systemd, OpenRC, runit or SysV on Linux; a Windows service), recording from boot. It sends [alerts](Alerts) to your phone or email, and its read-only web page shows the [dashboard](Dashboard-and-Exports) and every download in any browser, over HTTPS (a self-signed certificate, or your own) with a login.
 
-- **Does:** everything the CLI does, all the time, plus webhook alerts, the dashboard as a web page and optional [Prometheus metrics](Dashboard-and-Exports). Signed in, the page can change the settings too ([Settings from the web page](Server#settings-from-the-web-page); systemd or Windows), or it can be read-only (`WEB_SETTINGS=off`): settings are always changed in the files or with `droptrace set` too.
+- **Does:** everything the CLI does, all the time, plus alert channels, the dashboard as a web page and optional [Prometheus metrics](Dashboard-and-Exports). Signed in, the page can change the settings too ([Settings from the web page](Server#settings-from-the-web-page); systemd or Windows), or it can be read-only (`WEB_SETTINGS=off`): settings are always changed in the files or with `droptrace set` too.
 - **Runs as:** its own `droptrace` user on Linux, with only the two capabilities it needs; the virtual account `NT SERVICE\droptrace` on Windows.
 - **Opens:** nothing until the web page is turned on; then port 443 (and 80, which only redirects to HTTPS), or 80 with `--http`. Keep it on a trusted network.
 - **Get it:** `install.sh` on Linux (`--server` turns the web page on); the MSI with `TRAY=0` on Windows (`WEB_PORT=443` turns the web page on), or `droptrace install --no-tray`.
@@ -101,7 +101,7 @@ Each edition builds on the one before it ([details](Editions)).
 | Network adapter and Wi-Fi monitoring | Windows, Linux | Windows, Linux | Windows, Linux | |
 | Baseline of your connection | ✓ | ✓ | ✓ | |
 | Event rules, incidents and verdicts (where it broke) | ✓ | ✓ | ✓ | Shows them¹ |
-| Alerts by webhook | While it runs | ✓ | ✓ | |
+| Alert channels (webhooks, email) | While it runs | ✓ | ✓ | |
 | Desktop notifications and tray icon | | | ✓ | |
 | Dashboard | | Web page, when it's on | Window | Window or browser |
 | Settings page and welcome wizard | | | ✓ | |

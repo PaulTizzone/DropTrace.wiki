@@ -12,6 +12,7 @@
 
 **Use**
 - [Dashboard and exports](Dashboard-and-Exports)
+- [Alerts](Alerts)
 - [Viewer](Viewer)
 - [Installing Ookla Speedtest CLI](Installing-Ookla-Speedtest-CLI)
 

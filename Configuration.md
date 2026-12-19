@@ -5,7 +5,7 @@ The programs (CLI, server, Docker and the desktop apps) keep their settings in f
 | [`droptrace.conf`](https://github.com/PaulTizzone/droptrace/blob/main/droptrace.conf) | The core: what to test, timing and thresholds, checks, the web page, logs |
 | [`events.conf`](https://github.com/PaulTizzone/droptrace/blob/main/events.conf) | The [event rules](#event-rules) and where alerts go |
 | [`report.conf`](https://github.com/PaulTizzone/droptrace/blob/main/report.conf) | Optional service details, printed on the ISP report |
-| [`secrets.conf`](https://github.com/PaulTizzone/droptrace/blob/main/secrets.conf) | `WEBHOOK_URL` and `WEB_PASSWORD_HASH` (the web page's password, hashed). Only root / administrators and the service can read it, so other people using the computer can't see them |
+| [`secrets.conf`](https://github.com/PaulTizzone/droptrace/blob/main/secrets.conf) | The alert channels' URLs, tokens and passwords, and `WEB_PASSWORD_HASH` (the web page's password, hashed). Only root / administrators and the service can read it, so other people using the computer can't see them |
 
 Commented copies with every default are in the repo, and every edition writes exactly those files when it creates them. Each setting has a home file; one found in another still counts, except that a secret found in a file anyone can read is pointed out by `check` and moved to `secrets.conf` by the next save. A setting an edition has no use for (`UPDATE_CHECK` outside the desktop app; the traceroute settings in user mode; `WEB_FIREWALL` and `EVENT_WRONG_NETWORK` in Docker) is skipped there and kept in the file, never an error, so the same files work after a swap. `droptrace check` lists the ones you've changed from their defaults, and points out settings removed in v1.0.
 
@@ -25,7 +25,7 @@ Each [profile](#profiles) has its own four files. `--config FILE` on any command
 |---|---|
 | Desktop app | The Settings page (asks for an administrator to save) |
 | Any edition, before or after installing | The [Configurator](https://github.com/PaulTizzone/droptrace/blob/main/docs/configurator.md): the same page in your browser, which hands you the files (and a Docker Compose file) to copy on |
-| Any program | `sudo droptrace set KEY=value [KEY=value ...]` (Windows: an administrator prompt). Changes only those lines, in whichever file has them, then restarts the service. For secrets, pipe them in: `echo "WEBHOOK_URL=..." \| sudo droptrace set --stdin`; for the web page's password, `sudo droptrace web-password`. |
+| Any program | `sudo droptrace set KEY=value [KEY=value ...]` (Windows: an administrator prompt). Changes only those lines, in whichever file has them, then restarts the service. For secrets, pipe them in: `echo "ALERT_1_URL=..." \| sudo droptrace set --stdin`; for the web page's password, `sudo droptrace web-password`. |
 | Anything | Edit the files, then `droptrace check` and `droptrace restart` |
 | Docker | `DT_` environment variables in `docker-compose.yml`, then `docker compose up -d` |
 
@@ -160,14 +160,33 @@ The floors stop a baseline taken on a quiet afternoon from turning ordinary even
 
 ## Alerts
 
-In `events.conf`, except the webhook URL, which is in `secrets.conf`. Every event is logged whatever its severity; these decide which ones tell you.
+In `events.conf`. Every event is logged whatever its severity; these decide which ones tell you. How channels work, each provider, and email: [Alerts](Alerts).
 
 | Setting | Default | What it does |
 |---|---|---|
-| `NOTIFY_SEVERITY` | `medium` | *Desktop apps:* notifications for events of this severity or worse: `info`, `low`, `medium`, `high`, `critical`, or `off`. |
-| `WEBHOOK_SEVERITY` | `high` | [Webhook alerts](Dashboard-and-Exports#webhooks) for events of this severity or worse, or `off`. |
-| `WEBHOOK_URL` | *(empty)* | Where to send webhook alerts. Empty turns them off. In `secrets.conf`: the Settings page never shows it, only whether one is saved, and replaces it when you type a new one. |
-| `WEBHOOK_FORMAT` | `auto` | `auto` (worked out from the URL), `discord`, `slack`, `ntfy`, `gotify` or `json`. |
+| `NOTIFY_SEVERITY` | `medium` | *Desktop apps:* notifications for events of this severity or worse: `info`, `low`, `medium`, `high`, `critical`, or `off`. A burst of more than three at once becomes one summary. |
+
+### Alert channels
+
+Up to five, numbered 1 to 5. Settings → Alerts writes them at the end of `events.conf` (like your own rules, a channel's lines are only there while it's set up), and their secrets in `secrets.conf`. Setting `ALERT_n_TYPE` empty turns channel *n* off; **Remove** in Settings takes every line out.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `ALERT_n_TYPE` | *(empty: off)* | `ntfy`, `discord`, `slack`, `gotify`, `json` or `email`. |
+| `ALERT_n_NAME` | *(the type)* | A label, 40 characters at most, for the logs and Settings: they name the channel by it, never by its address. |
+| `ALERT_n_SEVERITY` | `high` | Alerts of this severity or worse: `info`, `low`, `medium`, `high`, `critical`, or `off` (kept, sends nothing). |
+| `ALERT_n_SEND` | `each` | `each` as it happens; or a digest: `every 30m`, `every 2h` (whole minutes, 5 minutes to 168 hours), `daily 08:00`, or `weekly mon 08:00` (`mon` to `sun`, or the whole day's name), in the logs' time zone. A digest with nothing in it isn't sent; critical alerts still go straight away. |
+| `ALERT_n_URL` | | *Secret.* A webhook's address: `http://` or `https://` (`check` warns about `http://` to a server off your network). |
+| `ALERT_n_TOKEN` | | *Secret, optional.* ntfy: an access token (`Authorization: Bearer`). Gotify: the app's token (`X-Gotify-Key`). |
+| `ALERT_n_SMTP_HOST` | | *Email:* the mail server's name or address. |
+| `ALERT_n_SMTP_TLS` | `starttls` | *Email:* `starttls`, `tls` (TLS from the start), or `none`. `none` is refused unless the server is on your own network: a private address, or a name with no dot or ending in `.lan`, `.local`, `.home.arpa`, `.internal` or `.localdomain`, and the address it connects to is checked again. With `none` there's no sign-in. |
+| `ALERT_n_SMTP_PORT` | 587, 465 or 25 | *Email:* the port, when it isn't the usual one for `ALERT_n_SMTP_TLS`. |
+| `ALERT_n_SMTP_USER` | | *Email:* the sign-in, usually your address. Empty: no sign-in. Signs in with AUTH PLAIN, or LOGIN when that's all the server offers, only over TLS. |
+| `ALERT_n_PASSWORD` | | *Secret. Email:* the mail server's password (Gmail: an app password). |
+| `ALERT_n_FROM` | | *Email:* the From address, like `DropTrace <you@example.com>`. |
+| `ALERT_n_TO` | | *Email:* up to 10 addresses, comma-separated. |
+
+From the web page, changing a channel's type, mail server, port, security or user name needs its saved password typed again, and changing its type or URL needs its saved token typed again, so a saved secret only ever goes where it was saved for. The MSI doesn't take the channels: set them after installing ([Windows](Windows)).
 
 ## Event rules
 
@@ -225,7 +244,7 @@ The steps you've already tried (restarting the modem and router, another cable a
 
 ## Removed in v1.0
 
-`DROP_AFTER` (now `EVENT_DROPOUT`), `DEGRADED_LOSS`, `DEGRADED_LATENCY`, `DEGRADED_JITTER` (now the quality rules, `LATENCY_HIGH` and `JITTER_HIGH`), `WEBHOOK_EVENTS` (now `WEBHOOK_SEVERITY`), `TARGET` (use `TARGETS`), and `TRACE_PROTOCOL`. They're ignored, and `check` and Settings say so.
+`DROP_AFTER` (now `EVENT_DROPOUT`), `DEGRADED_LOSS`, `DEGRADED_LATENCY`, `DEGRADED_JITTER` (now the quality rules, `LATENCY_HIGH` and `JITTER_HIGH`), `WEBHOOK_URL`, `WEBHOOK_SEVERITY`, `WEBHOOK_FORMAT` and `WEBHOOK_EVENTS` (now the [alert channels](#alert-channels): [moving a webhook over](Alerts#upgrading-from-webhook_url)), `TARGET` (use `TARGETS`), and `TRACE_PROTOCOL`. They're ignored, and `check` and Settings say so.
 
 **Taking them out of the files:** the note at the top of Settings has a **Remove …** button naming them, or run `sudo droptrace set --clear-removed` (Windows, in an administrator terminal: `droptrace.exe set --clear-removed`). It's a save like any other: it needs an administrator (from the web page, `WEB_SETTINGS` on), restarts the service, and the raw log's `SETTINGS CHANGED` line names the settings taken out. Only those lines go, in every config file they're in; the rest of each file is left as it was. A name DropTrace doesn't know at all (perhaps a typo of a real setting) is kept, with its own note, so you can fix it rather than lose it. With none left, the command says there was nothing to clear. In Docker the settings come from `docker-compose.yml` and the environment: remove them there.
 
@@ -270,7 +289,7 @@ sudo droptrace profile use office-pc          # carry on monitoring it here
 In the desktop app, **Profiles** (top right), then **Import…**, does the same: pick the ZIP, check the name, and approve the administrator prompt.
 
 - Its logs are copied byte for byte, and every file must match the export's manifest (SHA-256), or nothing is imported. The manifest is kept beside them as `imported.json`, and the system log notes the import.
-- Its settings come too, except what a Viewer export never holds: the web page's settings and login, the webhook and `LOG_DIR`. Set those again on the new computer. If the old computer was in another time zone, `TIMEZONE` is set to it, so the times show as they were recorded.
+- Its settings come too, except what a Viewer export never holds: the web page's settings and login, the alert channels and `LOG_DIR`. Set those again on the new computer. If the old computer was in another time zone, `TIMEZONE` is set to it, so the times show as they were recorded.
 - Settings this edition can't use are kept, and `check` lists them.
 - Its own `KEEP_DAYS` applies from now, as it did on the old computer.
 - Reports name each computer that recorded the period, from the logs: "office-pc until 4 Dec 2026 09:12, then laptop".

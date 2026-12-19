@@ -137,3 +137,23 @@ Just after Windows Time starts, and before its first sync, it says the clock isn
 - Can be changed by someone: remove that copy and install it as the [install page](Installing-Ookla-Speedtest-CLI) shows for your system.
 - Another program: `sudo dnf remove speedtest` (Fedora) or remove the `speedtest-cli` package, then [the download](Installing-Ookla-Speedtest-CLI#any-linux-the-download).
 - Just installed: press **Check again** beside **Ookla's Speedtest CLI** in Settings, Speed test.
+
+## Email alerts: "the mail server refused the sign-in"
+
+**You see** `✗ the mail server refused the sign-in: 535 …` from **Send a test** in an email channel's dialog, from `droptrace test-alert`, or in an `ALERT failed (channel N, …)` line in the day's events log.
+
+**Why.** Most mail providers no longer accept your normal account password from another program:
+
+- **Gmail** accepts only an **app password**, which needs 2-Step Verification on the account. Your normal password gets `535 5.7.8 Username and Password not accepted`, and an account with 2-Step Verification but no app password often gets `534 5.7.9`.
+- **Outlook.com, Hotmail and Live** stopped taking any password for SMTP in September 2024: only OAuth, which DropTrace doesn't do.
+- **Microsoft 365** turns password sign-in for SMTP (SMTP AUTH) off by default for existing organisations from the end of December 2026; an admin can still turn it on for now.
+- Elsewhere: a mistyped user name (most providers want the full address), or a provider that needs an app password of its own.
+
+**Fix.**
+
+- Gmail: turn on 2-Step Verification, make an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), and type it as the channel's password (the spaces don't matter), with your full Gmail address as the user name.
+- Outlook.com or Hotmail: send through another provider, your ISP's mail server, a mail relay service or your own server; or use an [ntfy channel](Alerts#ntfy) instead.
+- Microsoft 365: ask the admin whether SMTP AUTH is allowed for your mailbox, or use another way above.
+- Other providers: make an app password in the account's security settings.
+
+The other email errors, and what each means: [Alerts](Alerts#when-it-fails).

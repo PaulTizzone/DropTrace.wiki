@@ -35,7 +35,7 @@ This is everything DropTrace does, in full. The repository README has the short 
 
 ### Alerts
 - **Desktop notifications** from the tray app (medium and worse by default).
-- **Webhooks** to Discord, Slack, ntfy, Gotify or any service that takes a JSON POST (high and worse by default). Alerts raised during a dropout are queued and sent when the connection is back.
+- **Alert channels**, up to five: ntfy, Discord, Slack, Gotify, any service that takes a JSON POST, or email. Each has its own severity (high and worse by default) and sends each alert or a digest every so often, daily or weekly. Alerts raised during a dropout are queued and sent when the connection is back ([Alerts](Alerts)).
 - Per-rule overrides (always or never alert), and optional **Prometheus metrics** at `/metrics` on the web page.
 
 ### Also

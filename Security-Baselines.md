@@ -136,7 +136,7 @@ The Essential Eight is a set of controls for an organisation's own Windows netwo
 - **UA3:** the reports contain only text, tables and drawings: no JavaScript, forms or embedded files.
 - **UA4:** the programs don't use .NET or PowerShell (the MSI's custom actions run `droptrace.exe` itself).
 - **UA5:** the programs never run PowerShell, at install or after. `install.ps1`, the optional Windows installer for the program, is unsigned too: deploy the MSI instead.
-- **UA6:** secrets (the webhook URL, the web page's password) are read from standard input or a protected file, never from the command line ([how](Hardened-and-Managed-Installs#locked-down-settings)), and child processes are started by full path. In Docker the password is typed with `read -s` into a private `.env` file or the environment, never on the `docker` command line ([how](Docker#docker-compose-recommended)).
+- **UA6:** secrets (the alert channels' URLs, tokens and passwords, the web page's password) are read from standard input or a protected file, never from the command line ([how](Hardened-and-Managed-Installs#locked-down-settings)), and child processes are started by full path. In Docker the password is typed with `read -s` into a private `.env` file or the environment, never on the `docker` command line ([how](Docker#docker-compose-recommended)).
 - **UA7:** only the service and administrators can change the logs, which are the evidence for your ISP; with `LOGS_READABLE_BY=admins` standard users can't read them either. Docker's logs are in `./data` on the host: protect that folder there.
 - *Your organisation's:* hardening browsers, Office and PDF software, and central logging of PowerShell and process creation.
 
@@ -146,7 +146,7 @@ The Essential Eight is a set of controls for an organisation's own Windows netwo
 |---|---|---|---|---|---|---|---|---|---|
 | BK1 | Its settings and data back up and restore as ordinary files (ISM-1511, 1810, 1515) | 1 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
 
-- **BK1:** everything is plain text and JSON files in two documented folders (the config and the logs; `./config` and `./data` for Docker), with no database, so a file backup taken at any moment restores cleanly. `secrets.conf` holds the webhook URL and the web password's hash, so protect backups that include it. After restoring onto a fresh install, run the installer again to put the folders' permissions back.
+- **BK1:** everything is plain text and JSON files in two documented folders (the config and the logs; `./config` and `./data` for Docker), with no database, so a file backup taken at any moment restores cleanly. `secrets.conf` holds the alert channels' secrets and the web password's hash, so protect backups that include it. After restoring onto a fresh install, run the installer again to put the folders' permissions back.
 - *Your organisation's:* the rest of this strategy.
 
 ### ASD Information Security Manual (ISM)

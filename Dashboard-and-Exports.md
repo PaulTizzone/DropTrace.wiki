@@ -60,7 +60,7 @@ A ZIP to give an AI assistant (Claude, ChatGPT, Copilot, Gemini, Grok, DeepSeek 
 
 In it: the guide; `PROMPT.txt`, a request to paste in with the ZIP; `report.json` (every figure the report uses) and the text summary; the CSV tables; each day's raw and events logs, as stored; the settings in use, with their explanations; the baseline and speed tests; DropTrace's descriptions of its logs; and `manifest.json` with each file's SHA-256.
 
-Left out: your name and service number (the ISP's name and connection type stay), passwords and the webhook address, the web page's settings, and the system log. The raw logs are as measured, so they hold your **public IP**, your router's and the route's addresses, and this computer's name: the AI service gets those. Check its terms for what it keeps.
+Left out: your name and service number (the ISP's name and connection type stay), passwords and the alert channels, the web page's settings, and the system log. The raw logs are as measured, so they hold your **public IP**, your router's and the route's addresses, and this computer's name: the AI service gets those. Check its terms for what it keeps.
 
 It's about 1–2 MB a day, and the raw logs inside are about 13 MB a day unpacked. Some AIs take less, and some can't open a ZIP at all: pick a shorter period, or unpack it and upload `README-AI.md`, `report.json`, `summary.txt` and the `tables/` first. An AI that can run code reads the raw logs best that way, and the guide tells it so. What it says is its own reading, not DropTrace's: check it against the report.
 
@@ -72,7 +72,7 @@ With update checks on (`UPDATE_CHECK=on`), the Overview shows a banner while a n
 
 ## Welcome wizard
 
-The desktop apps open a short wizard over the dashboard the first time each administrator starts them (on Windows an account in Administrators, elevated or not; on Linux root or a member of `wheel`, `sudo` or `admin`; anyone at all with a user-mode install). A standard account couldn't save it without an administrator's password, so it sees the dashboard straight away and can still open the wizard from Settings. The wizard: **Welcome**, **Your service** (the details printed on the report), **Measure** (measure the connection for about 5 minutes to set the [baseline](Configuration#baseline), or use standard limits of 150 / 400 ms), and **Alerts** (which severities make desktop notifications, and a webhook with a **Test** button). Everything is saved once, at **Finish**, with one administrator prompt, into the profile the window is showing. **Skip setup** keeps the defaults. Reopen it any time from the top of the Settings tab.
+The desktop apps open a short wizard over the dashboard the first time each administrator starts them (on Windows an account in Administrators, elevated or not; on Linux root or a member of `wheel`, `sudo` or `admin`; anyone at all with a user-mode install). A standard account couldn't save it without an administrator's password, so it sees the dashboard straight away and can still open the wizard from Settings. The wizard: **Welcome**, **Your service** (the details printed on the report), **Measure** (measure the connection for about 5 minutes to set the [baseline](Configuration#baseline), or use standard limits of 150 / 400 ms), and **Alerts** (which severities make desktop notifications, and a first [alert channel](Alerts) with **Send a test**; with channels already set up, it points to Settings). Everything is saved once, at **Finish**, with one administrator prompt, into the profile the window is showing. **Skip setup** keeps the defaults. Reopen it any time from the top of the Settings tab.
 
 **Re-measure**, on the Overview's baseline strip (**Measure now** when there's no baseline yet), measures again and shows the old and new numbers side by side, highlighting big changes, before you save.
 
@@ -116,30 +116,9 @@ Not in the [Docker image](Docker) or the Flatpak: DropTrace can't include the CL
 
 ## Alerts
 
-Alerts come from the [event rules](Configuration#event-rules). Two settings in `events.conf` pick what alerts where, by severity (`info`, `low`, `medium`, `high`, `critical`, or `off`):
+Alerts come from the [event rules](Configuration#event-rules). The desktop app shows notifications for events at `NOTIFY_SEVERITY` (`medium`) or worse (Windows, and Linux with `notify-send`; a burst of more than three at once becomes one summary). Up to five **alert channels** reach your phone or inbox: ntfy, Discord, Slack, Gotify, a JSON webhook or email, each with its own severity, sending each alert or a digest. Setting them up, each provider, and email: [Alerts](Alerts).
 
-| Setting | Default | Alerts |
-|---|---|---|
-| `NOTIFY_SEVERITY` | `medium` | Desktop notifications from the tray app (Windows, and Linux with `notify-send`) |
-| `WEBHOOK_SEVERITY` | `high` | Webhooks, below |
-
-A rule with `alert=always` alerts whatever its severity, and `alert=never` never does. A repeat inside the rule's cooldown doesn't alert again. When an event that alerted ends, you get an "over" alert with how long it lasted (for a dropout, also where it broke). DNS, TCP and public IP problems during a dropout are side effects of it: they're logged and shown, but don't alert. A burst of more than three desktop notifications at once becomes one summary.
-
-### Webhooks
-
-Set `WEBHOOK_URL` (or Settings → Alerts in the desktop app). It's kept in `secrets.conf`, which only administrators can read; the Settings page shows whether one is saved, never the URL itself, and **Test the saved one** sends a test through the administrator prompt. Webhooks are outgoing requests, so they work behind CGNAT without any port forwarding.
-
-| Service | Example `WEBHOOK_URL` |
-|---|---|
-| Discord | `https://discord.com/api/webhooks/123/abc` (Server Settings → Integrations → Webhooks) |
-| Slack | `https://hooks.slack.com/services/...` |
-| ntfy | `https://ntfy.sh/your-secret-topic`, or your own `http://ntfy.lan/topic` (critical events and dropouts are sent at high priority) |
-| Gotify | `http://gotify.lan/message?token=YOURTOKEN` |
-| Anything else | Any URL that accepts a JSON POST, e.g. a Home Assistant webhook. It gets `rule`, `severity`, `title`, `message`, `detail`, `time` (Unix seconds), `end` (true for an "over" alert), `host` and `source` (`droptrace`). |
-
-While the internet is down, an alert to an internet service can't be delivered. Alerts wait in a queue and are retried, so you get the full story when the connection comes back. If an event ends before its alert got out, you only get the one "over" message. To get alerts **during** a dropout, point `WEBHOOK_URL` at something on your own network (a self-hosted ntfy or Gotify) and keep your phone on home Wi-Fi.
-
-Test it with `droptrace test-webhook`, or the **Test** button in Settings.
+A rule with `alert=always` alerts whatever its severity, and `alert=never` never does. A repeat inside the rule's cooldown doesn't alert again. When an event that alerted ends, you get an "over" alert with how long it lasted (for a dropout, also where it broke). DNS, TCP and public IP problems during a dropout are side effects of it: they're logged and shown, but don't alert.
 
 ## Prometheus metrics
 
