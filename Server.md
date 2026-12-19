@@ -153,10 +153,10 @@ To serve it without a login anyway (say, on a network only you use), set `WEB_NO
 
 **Sessions.** Signing in starts a session, held in a cookie the page's scripts can't read, sent only to this page (and, over HTTPS, only over HTTPS). The service keeps just a hash of each, in memory. A session ends:
 
-- after `WEB_SESSION_IDLE` (15 minutes; `1m` to `24h`) with nobody using the page. The dashboard refreshing itself doesn't count: once nobody has touched the page for a minute, its refreshes say so, so a tab left open signs out about 16 minutes after it was last used, and shows the sign-in page with "Signed out after a time with nobody using the page". `0` never signs out for that, only when the browser closes.
+- after `WEB_SESSION_IDLE` (15 minutes; `1m` to `24h`) with nobody using the page. The dashboard refreshing itself doesn't count: once nobody has touched the page for 10 seconds, its refreshes say so, so a tab left open signs out within a refresh or two of 15 minutes after it was last used, and shows the sign-in page with "Signed out: nobody used the page for a while, or the service restarted". `0` never signs out for that, only when the browser closes.
 - with **Remember me** ticked, after `WEB_SESSION_REMEMBER` (30 days; up to `365d`), however it's used: for a wall display. `0` takes the tick box off the sign-in page.
 - on **Sign out** (at the bottom of the page).
-- when the service restarts, which an update does: sessions aren't saved to disk.
+- when the service restarts, which an update does, and so does a save from Settings on the page: sessions aren't saved to disk. The browser that saved shows "Saved. The service restarted with the new settings"; others show the general note above.
 
 **Two-step sign-in** (optional; off until it's set up). After the password, the sign-in page asks for the 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password, Bitwarden and others: any that takes a time-based code), or one of ten one-time recovery codes for when the phone is lost. To set it up:
 
