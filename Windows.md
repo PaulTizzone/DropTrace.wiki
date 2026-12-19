@@ -118,7 +118,7 @@ msiexec /x DropTrace-v1.0.0-x64.msi /qn PURGE=1
 
 The Windows edition also records things only Windows reports to it:
 
-- **Wi-Fi and adapter drops**: when the adapter carrying the internet goes down, or the Wi-Fi disconnects, it's logged, and a dropout during it gets the **Local network** verdict. The Wi-Fi signal is charted.
+- **Wi-Fi and adapter drops**: when the adapter carrying the internet goes down, or the Wi-Fi disconnects, it's logged, and a dropout during it gets the **Local network** verdict. The Wi-Fi signal is charted. The adapter's traffic, link speed, errors and addresses are recorded too, and shown beside each dropout ([What it checks](Server#what-it-checks)); Windows doesn't say the duplex, count CRC errors or count link changes, so the drops too short for the 3-second check are Linux only.
 - **Sleep**: time asleep isn't counted as up or down, and after waking it waits up to a minute for the network to come back before counting misses.
 - **The Windows event log**: start, stop, settings changes and problems go to **Application**, source `droptrace`; so do the web page's sign-ins (event IDs 10 signed in, 11 failed, 12 locked out).
 
