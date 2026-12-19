@@ -61,6 +61,24 @@ Use `0 2147483647` instead to allow every group (what most distros do). Or run t
 
 A page on port 443 or 80 fails the same way for a non-root user (`ports below 1024 need root or the NET_BIND_SERVICE capability` in the log; the monitor keeps running): set `DT_WEB_PORT: "8443"` and `DT_WEB_REDIRECT_PORT: "8080"`.
 
+## Every TLS check fails with "certificate not trusted"
+
+**You see** `TLS` lines in the raw log like `1.1.1.1:443 connect 9.8, handshake failed (certificate not trusted)` for every address, and **TLS failing** events (Overview, Details, alerts), while the `TCP` lines show the connections opening.
+
+**What it measured:** the connection opened and the server end answered the handshake, but with a certificate whose issuer this computer doesn't trust. The TLS checks verify certificates as a browser does, against the system's own trusted certificates (Windows' certificate store; on Linux the distribution's bundle, such as `/etc/ssl/certs`; in the Docker image, the bundle built into it).
+
+**Causes:**
+
+- A firewall, proxy or security product that inspects HTTPS (common on work networks, and in some antivirus suites and parental filters) answers in the server's place with a certificate of its own. Browsers on managed computers trust it because the organisation installed its certificate; the Docker image and some services don't use that store.
+- `certificate expired or not yet valid` on every check: the computer's clock is wrong. The raw log's `CLOCK` line says whether it's synchronised.
+- `certificate for another name`: a `TLS_CHECKS` entry whose certificate doesn't cover the name or address given (an IP address needs a certificate that lists it, as 1.1.1.1's and 8.8.8.8's do).
+
+**Fix:**
+
+- If the inspection is meant to be there, add its issuing certificate to the system's trusted certificates: on Windows, Local Computer → Trusted Root Certification Authorities (`certlm.msc`); on Debian and Ubuntu, copy it to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`; on RHEL and Fedora, `/etc/pki/ca-trust/source/anchors/` and `sudo update-ca-trust`. Restart the service afterwards.
+- Or point `TLS_CHECKS` at addresses the inspection leaves alone, or turn the checks off (`TLS_EVERY=0`): the TCP checks still show whether connections open.
+- For the clock, see [Windows: Clock says "unknown"](#windows-clock-says-unknown-windows-time-only-runs-while-it-syncs) or turn on NTP (`timedatectl set-ntp true`).
+
 ## Linux desktop app: "This account can't read DropTrace's logs yet"
 
 **You see** a grey tray icon and an empty dashboard, with one of these at the top:

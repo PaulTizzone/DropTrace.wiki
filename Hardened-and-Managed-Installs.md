@@ -20,7 +20,7 @@ Every setting here also works on a normal install; these are the ones worth chan
 | `WEB_SETTINGS` | `off` | With the web page on, someone signed in can change the settings and profiles (fenced in: never the page's HTTPS, ports, firewall rule or login, nor logs; the save is made by a helper the system confines to DropTrace's folders: [Settings from the web page](Server#settings-from-the-web-page)). `off` makes the page read-only, so its login can't change anything. MSI property `WEB_SETTINGS=off`. |
 | `WEB_FIREWALL` | `off` (the default) | Leaves the firewall entirely to you. `on` (`install --firewall`, MSI `WEB_FIREWALL=on`) adds DropTrace's own rule (`DropTrace-web-page` in Windows Firewall) or opens the ports in firewalld or ufw, at install and when the ports change. |
 | `PUBLIC_IP_CHECK` | `off`, if outbound HTTPS to the IP services isn't allowed | Otherwise it asks `api.ipify.org` and `icanhazip.com` every 5 minutes and when a dropout ends (a change of public IP can be evidence of a line drop), and traces to the public IP it gets (the CGNAT check). |
-| `TCP_CHECKS` | addresses your firewall allows | The defaults connect to 1.1.1.1 and 8.8.8.8 on port 443. |
+| `TCP_CHECKS`, `TLS_CHECKS` | addresses your firewall allows | The defaults connect to 1.1.1.1 and 8.8.8.8 on port 443. |
 | `UPDATE_CHECK` | `off` (the default) | Neither the desktop app nor the service checks GitHub for updates by itself unless this is on (the service checks only while the web page is on, for its update banner: the latest version only, nothing downloaded or installed). Someone at the machine can still ask once with **Check for updates now** (it only asks GitHub; installing needs an administrator). Deploy upgrades with your RMM instead. |
 
 **Secrets** (the web page's password, an alert channel's URL, token or password) never go on a command line, which EDR tools and process auditing (event 4688) record. They aren't MSI properties. Pipe them in after installing:
@@ -58,6 +58,8 @@ The service's account can change its log folders, so what an administrator saves
 | ICMP traceroute to your public IP | Up to 8 hops, usually answered by your own router | When the public IP is first seen or changes, and hourly while it can't tell (the CGNAT check) | `PUBLIC_IP_CHECK=off` |
 | DNS lookups (UDP/TCP 53) | `DNS_SERVERS` (default the system's, 1.1.1.1 and 8.8.8.8), for `DNS_CHECK_NAMES` | Every 30 seconds (`DNS_EVERY`) | `DNS_EVERY=0`, or `DNS_SERVERS=system` |
 | TCP connect (no data sent) | `TCP_CHECKS` (default 1.1.1.1:443, 8.8.8.8:443) | Every 30 seconds, every 2 seconds during a dropout | `TCP_EVERY=0` |
+| TLS handshake (no request sent) | `TLS_CHECKS` (default 1.1.1.1:443, 8.8.8.8:443) | Every 30 seconds (`TLS_EVERY`) | `TLS_EVERY=0` |
+| ICMP echo with don't-fragment set, up to 1500 bytes | The first target | About a dozen pings shortly after the start, then every hour (`MTU_EVERY`) | `MTU_EVERY=0` |
 | HTTPS | `PUBLIC_IP_URLS` (default `api.ipify.org`, `icanhazip.com`) | Every 5 minutes | `PUBLIC_IP_CHECK=off` |
 | HTTPS | Each webhook alert channel's `ALERT_n_URL` | When an alert is sent | No webhook channels |
 | SMTP (STARTTLS on 587, TLS on 465, plain text on 25 only to your own network) | Each email channel's `ALERT_n_SMTP_HOST` | When an alert is sent; the server's certificate is checked, and a password goes only over TLS | No email channels |

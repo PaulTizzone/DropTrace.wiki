@@ -43,7 +43,7 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `GATEWAY` | `auto` | Your router: `auto` (the default gateway), an IP, or `off`. |
 | `LAN_ADDRESSES` | (none) | Devices on your side that a traceroute never shows, to ping every round as well: comma-separated, each a private or link-local IPv4 address (10.x, 172.16–31.x, 192.168.x, 169.254.x) with an optional label, at most 5, e.g. `"192.168.1.2 modem"` for a bridged modem with an address of its own. They count as your side in the [verdicts](Server#where-did-it-break). One that's also your router or a watched hop is pinged once, as that. Not every router passes traffic to a modem's own address: `droptrace check` pings each 3 times and says when one doesn't answer ([Troubleshooting](Troubleshooting#a-lan-address-never-answers)). |
 | `HOP_COUNT` | `auto` | How many route hops to ping, found by traceroute. `auto` watches up to the first ISP hop (the first public or CGNAT address, past any modem or second router) and one more, at most 6. A number from 1 to 10 watches that many; `0` turns it off. |
-| `INTERFACE` | *(empty)* | Interface to test from: `eth0` (Linux), or the adapter's name in Network Connections, like `Ethernet` (Windows). Empty uses the default route. The pings, traceroutes, DNS, TCP and public IP checks all use it; the speed test always uses the default route. |
+| `INTERFACE` | *(empty)* | Interface to test from: `eth0` (Linux), or the adapter's name in Network Connections, like `Ethernet` (Windows). Empty uses the default route. The pings, traceroutes, path MTU test, and DNS, TCP, TLS and public IP checks all use it; the speed test always uses the default route. |
 | `TRAFFIC` | `on` | Windows and Linux: this computer's own traffic through the adapter every 10 seconds (the average in and out, and the busiest second), from the adapter's counters. Each dropout's evidence shows the 10 seconds before it. Not other devices on the network: for those, look at the router. |
 | `ADAPTER_HEALTH` | `on` | Windows and Linux: a wired network card's link speed at the start and when it changes (Linux also the duplex), the adapter's receive and send errors each minute there are any (Linux also the CRC errors), and on Linux its link dropping and coming back between the 3-second checks. A short drop counts in a dropout's verdict like the adapter going down; errors and speed changes are shown beside the dropout. [More](Server#what-it-checks). |
 | `ADDRESS_CHANGES` | `on` | Windows and Linux: this computer's IPv4 addresses and the /64 prefix of its IPv6 addresses, at the start and on each change (DHCP, a new prefix from the ISP), shown beside a dropout near it. |
@@ -66,7 +66,7 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `TRACE_EVERY` | `300` | Seconds between scheduled traceroutes. One also runs at the start and end of every dropout. |
 | `TRACE_MAX_HOPS` | `20` | Maximum hops per traceroute. |
 
-**DNS and TCP checks**
+**DNS, TCP and TLS checks**
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -75,6 +75,16 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `DNS_EVERY` | `30` | Seconds between DNS checks. `0` turns them off. |
 | `TCP_CHECKS` | `1.1.1.1:443, 8.8.8.8:443` | `host:port` pairs to connect to. |
 | `TCP_EVERY` | `30` | Seconds between TCP checks. `0` turns them off. |
+| `TLS_CHECKS` | `1.1.1.1:443, 8.8.8.8:443` | `host:port` pairs to open a TLS (HTTPS) connection to. Each check times the TCP connection, then the TLS handshake on it, and checks the certificate as a browser does (against the system's trusted certificates, for the name or address given). A connection that opens but whose handshake stalls, is reset, or presents a certificate this computer doesn't trust is how "some sites won't load" shows up, while pings and the TCP checks look fine. No request is sent after the handshake. |
+| `TLS_EVERY` | `30` | Seconds between TLS checks (at least 5). `0` turns them off. They don't run every 2 seconds during a dropout, as the TCP checks do. |
+
+**Path MTU**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `MTU_EVERY` | `3600` | Seconds between path MTU tests (at least 60). `0` turns it off. |
+
+The path MTU test sends IPv4 pings with don't-fragment set to the first target and finds the largest that gets through, from 576 bytes (what every IPv4 path must carry) to 1500 (Ethernet's MTU). Sizes are the whole packet, as an MTU is counted: the ping's data plus 28 bytes of headers, so `ping -f -l 1472` on Windows or `ping -M do -s 1472` on Linux is a 1500-byte packet. It tries 1500 first (most paths carry it: one ping), then 576, then halves the gap, about a dozen pings in all; a size that gets no reply is tried twice, so one lost ping doesn't count as too big. When a router answers "fragmentation needed" with the size its next hop takes, that size is tried next and recorded. The test runs about 20 seconds after the start, then every `MTU_EVERY`, and waits while a dropout lasts. The `MTU` line in the raw log says the largest size that got through and what happened to the next size up: refused by a router (its address, and its next-hop MTU on Linux), too big for this computer's own adapter, or no reply. A change from the last test is a **Path MTU changed** event. IPv6 isn't tested: routers never fragment IPv6. On Windows a router's next-hop MTU isn't passed on, so only its address is recorded.
 
 **Public IP**
 
@@ -202,7 +212,7 @@ The name becomes the title (`EVENT_CONSECUTIVE_LOSS` is "Consecutive loss"), so 
 | Part | Choices |
 |---|---|
 | severity | `info`, `low`, `medium`, `high`, `critical`, `off` |
-| watch | `any target`, `all targets`, `target <ip>`, `router`, `lan <ip>` (one of `LAN_ADDRESSES`), `any lan`, `hop <n>`, `any hop`, `internet`, `ipv6`, `dns`, `tcp`, `public ip`, `route`, `adapter` (Windows and Linux), `system` |
+| watch | `any target`, `all targets`, `target <ip>`, `router`, `lan <ip>` (one of `LAN_ADDRESSES`), `any lan`, `hop <n>`, `any hop`, `internet`, `ipv6`, `dns`, `tcp`, `tls`, `public ip`, `mtu`, `route`, `adapter` (Windows and Linux), `system` |
 | condition | `N lost [in a row \| within T]`, `N replies over <ms \| LATENCY_HIGH \| LATENCY_SEVERE> [in a row \| within T]`, `loss over X% for T`, `latency over <ms \| LATENCY_HIGH \| LATENCY_SEVERE> for T`, `jitter over <ms \| JITTER_HIGH> for T`, `down for T`, `N dropouts within T`, `fails`, `all lookups fail`, `system fails`, `any check fails`, `changes`, `goes down`, `clock not synced`, `disk below DISK_MIN_FREE`, `monitor starts or stops`, `web login locked out`, `not this profile's network` (router only) |
 | options | `alert=always` or `alert=never` (ignore the severity settings), `cooldown=T` (quiet time before it shows or alerts again) |
 
@@ -226,6 +236,8 @@ Times look like `30s`, `5m`, `1h`. Counted conditions count pings, one every `PI
 | `EVENT_DNS_OUTAGE` | `high \| dns \| all lookups fail` |
 | `EVENT_DNS_SERVER_FAILING` | `medium \| dns \| system fails` |
 | `EVENT_TCP_FAILING` | `medium \| tcp \| any check fails` |
+| `EVENT_TLS_FAILING` | `medium \| tls \| any check fails` (`tls \| fails` instead: only while connections open but no handshake completes, the **TLS failing** outage) |
+| `EVENT_MTU_CHANGED` | `low \| mtu \| changes` |
 | `EVENT_PUBLIC_IP_CHANGED` | `medium \| public ip \| changes` |
 | `EVENT_ROUTE_CHANGED` | `info \| route \| changes` |
 | `EVENT_ADAPTER_DOWN` | `medium \| adapter \| goes down` |
