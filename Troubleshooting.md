@@ -36,7 +36,30 @@ docker compose up -d
 - Make profile folders and bring files in with `sudo`: `sudo mkdir -p data/work`, `sudo cp -r export/logs/. data/work/`. They're root's from the start.
 - Don't `chown` the folder to your own user to read the logs. Reading is fine as it is: root's files are readable by everyone unless you changed that. To copy a profile out, `sudo cp -r` it, or use the web page's exports.
 
-**Why not just run the container as your user?** It would need `NET_RAW` and `NET_BIND_SERVICE` on the program itself, which Linux ignores while "no new privileges" is on (Compose sets it), or pings that can't trace routes, which would lose the verdicts. See [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside). If you write your own Compose file and set `user:` to match the folder's owner, expect those limits.
+**Or run the container as your user.** Uncomment `user:` in `docker-compose.yml` with your IDs and keep the folder yours: see [Running as another user](Docker#running-as-another-user). The page then needs ports of 1024 or above, and the host has to let your group use ping sockets (next section).
+
+## Docker: "can't open an ICMP socket" as another user
+
+**You see**, with `user:` set in `docker-compose.yml`, the container stop straight away, and `docker logs droptrace` says:
+
+```
+droptrace: error: can't open an ICMP socket: run as root or with the CAP_NET_RAW capability (in Docker as root, don't drop NET_RAW), or let this user's group use ping sockets (sysctl net.ipv4.ping_group_range; with Docker's host networking, the host's)
+```
+
+**Why.** Docker gives a container run as a user other than root no capabilities at all, even those in `cap_add` (they only reach its bounding set). Without `CAP_NET_RAW` DropTrace pings and traces through the kernel's unprivileged ping sockets, which only groups in `net.ipv4.ping_group_range` may open. With host networking that's the host's setting. systemd sets it to every group (`0 2147483647`) on most distros; the kernel's own default (`1 0`) lets no group in, and some containers (LXC, for one) show it as `65534 65534` when it's off.
+
+**Fix.** On the host, allow the group in `user:` (1000 here), then start again:
+
+```bash
+sysctl net.ipv4.ping_group_range          # what it is now
+echo 'net.ipv4.ping_group_range = 1000 1000' | sudo tee /etc/sysctl.d/90-droptrace.conf
+sudo sysctl --system
+docker compose up -d
+```
+
+Use `0 2147483647` instead to allow every group (what most distros do). Or run the container as root: comment `user:` out again and give `./data` back to root (`sudo chown -R root:root ./data`).
+
+A page on port 443 or 80 fails the same way for a non-root user (`ports below 1024 need root or the NET_BIND_SERVICE capability` in the log; the monitor keeps running): set `DT_WEB_PORT: "8443"` and `DT_WEB_REDIRECT_PORT: "8080"`.
 
 ## Linux desktop app: "This account can't read DropTrace's logs yet"
 

@@ -48,7 +48,7 @@ The CLI installed as a service (systemd, OpenRC, runit or SysV on Linux; a Windo
 The server in a container (`ghcr.io/paultizzone/droptrace`, amd64, arm64 and armv7), on a Linux host with host networking, with the web page on.
 
 - **Does:** what the server does. Settings come from `DT_` environment variables or a read-only `/config` folder; each container monitors one profile (`DT_PROFILE`).
-- **Runs as:** root inside the container, with every capability dropped except the two it needs, no-new-privileges, a read-only filesystem and resource limits ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md)).
+- **Runs as:** root inside the container by default, with every capability dropped except the two it needs, no-new-privileges, a read-only filesystem and resource limits ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md)); or [as a user of your own](Docker#running-as-another-user), with no capabilities.
 - **Doesn't run on:** Docker Desktop (Windows or macOS), which has no real host networking.
 - **Get it:** the repository's `docker-compose.yml`, or one made by the [Configurator](#configurator).
 - **More:** [Docker](Docker).
@@ -63,7 +63,7 @@ The server, plus a **tray icon** that shows the connection's state and sends not
 
 ### Flatpak
 
-Planned, after v1.0: the Linux app in **user mode**. The monitor runs inside the app as you, with your own folders and no service or admin prompts, but without traceroutes and hop pings (the sandbox can't see them). It can be tried now with `DT_USER_MODE=1` ([details](Desktop-App-Linux#user-mode-for-the-flatpak)).
+Planned, after v1.0: the Linux app in **user mode**. The monitor runs inside the app as you, with your own folders and no service or admin prompts. It can be tried now with `DT_USER_MODE=1` ([details](Desktop-App-Linux#user-mode-for-the-flatpak)).
 
 ## Scripts
 

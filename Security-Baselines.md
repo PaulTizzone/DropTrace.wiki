@@ -103,7 +103,7 @@ The Essential Eight is a set of controls for an organisation's own Windows netwo
 | RA5 | Its service account has no password to manage (ISM-1685) | 2 | 🟢 | 🟢 | 🟢 | 🟢 | N/A | 🟢 | 🟢 |
 | RA6 | Works with memory integrity, LSA protection and Credential Guard (ISM-1896, 1861, 1686, 1897) | 3 | 🟢 | N/A | 🟢 | N/A | N/A | 🟢 | N/A |
 
-- **RA1:** the program's service runs as its own unprivileged account: `NT SERVICE\droptrace` on Windows, and the `droptrace` system user with only the two capabilities it needs (raw sockets and ports below 1024) on Linux. **Docker** runs as root inside the container, with every capability but those two dropped, no way to gain more and a read-only filesystem ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside)). Workaround: run it on a host or VM set aside for it, with the Compose file's settings kept; or run the server edition directly on the host instead.
+- **RA1:** the program's service runs as its own unprivileged account: `NT SERVICE\droptrace` on Windows, and the `droptrace` system user with only the two capabilities it needs (raw sockets and ports below 1024) on Linux. **Docker** runs as root inside the container by default, with every capability but those two dropped, no way to gain more and a read-only filesystem ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside-by-default)). Workaround: run it [as a user of your own](Docker#running-as-another-user), with no capabilities; or on a host or VM set aside for it, with the Compose file's settings kept; or run the server edition directly on the host instead.
 - **RA2:** viewing the dashboard, the tray icon, `droptrace status` and exports need no administrator rights (with the default `LOGS_READABLE_BY=users`); the web page changes settings only for someone signed in to it, through a confined helper, and is read-only with `WEB_SETTINGS=off`. Only changing settings and installing need them. With `LOGS_READABLE_BY=admins` only administrators can read the logs, by design.
 - **RA3:** saving settings in the desktop app opens an administrator prompt, and the prompt can't show what's being saved ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#the-administrator-prompt-doesnt-show-whats-being-saved)). The program run through it only saves DropTrace's own settings, through the same checks as `droptrace set`. Workaround: on managed machines install without the tray app (`TRAY=0`), change settings as an administrator with `droptrace set`, and never approve a DropTrace prompt you didn't start.
 - **RA4:** every edition can be installed from files downloaded beforehand by a normal account: the MSI through your RMM's software deployment, the Windows program with `droptrace.exe install`, the Linux program with `sudo ./droptrace-linux-<cpu> install` (then `desktop-install` for the desktop app). Check downloads against the release's signed `SHA256SUMS` ([how](https://github.com/PaulTizzone/droptrace/blob/main/docs/SIGNING.md#signed-checksums)). The one-line installers (`curl … | sudo sh`, `irm … | iex`) download as an administrator, so don't use them on managed machines. The desktop app's updater downloads as the signed-in person and only installs as an administrator.
@@ -254,7 +254,7 @@ The image and `docker-compose.yml` against the container sections of the [CIS Do
 
 | | Recommendation | Docker |
 |---|---|---|
-| DB1 | Run as a user other than root | 🔴 |
+| DB1 | Run as a user other than root | 🟡 |
 | DB2 | Don't share the host's network namespace | 🔴 |
 | DB3 | Minimal image, nothing unneeded installed | 🟢 |
 | DB4 | No secrets in the image | 🟢 |
@@ -264,7 +264,8 @@ The image and `docker-compose.yml` against the container sections of the [CIS Do
 | DB8 | Read-only root filesystem | 🟢 |
 | DB9 | Memory, CPU and process limits | 🟢 |
 
-- **DB1, DB2:** both are needed for the verdicts to be right: host networking so it sees your real router and route, and root inside so it can ping, trace and serve port 443 while "no new privileges" is on ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside)). No workaround in Docker. Compose drops every other capability, forbids gaining more and makes the filesystem read-only, which limits what root can do. If you need to meet these, run the server edition directly on the host, where it runs as its own unprivileged user.
+- **DB1:** root inside by default, so it pings, traces and serves port 443 with two capabilities on any host ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside-by-default)); Compose drops every other capability, forbids gaining more and makes the filesystem read-only, which limits what root can do. Workaround: `user:` in `docker-compose.yml`, with no capabilities at all, the page on 8443 and the host allowing ping sockets ([how](Docker#running-as-another-user)).
+- **DB2:** host networking is needed for the verdicts to be right: it sees your real router and route. No workaround in Docker. If you need to meet it, run the server edition directly on the host, where it runs as its own unprivileged user.
 - **DB3:** built `FROM scratch`: just the program and CA certificates, about 8 MB.
 - **DB4:** the password comes from the environment at start (and is hashed in memory) or a mounted file.
 - **DB5:** `droptrace healthcheck` every 30 seconds.
@@ -335,7 +336,7 @@ Every control that isn't met, with its workaround. Details are in the notes unde
 | SD2, SC7 Second reviewer | All | 🟡 | Pin the release or commit you reviewed |
 | SD8 Tested on installed systems | All | 🟡 | Pilot on your own lab machines |
 | SC2b SLSA Build L3 | All | 🟡 | Build from the tagged source yourself |
-| DB1 Container runs as non-root | Docker | 🔴 | No workaround in Docker; the server edition on the host runs as its own user |
+| DB1 Container runs as non-root | Docker | 🟡 | `user:` in `docker-compose.yml` ([as another user](Docker#running-as-another-user)); root is the default |
 | DB2 Host network namespace not shared | Docker | 🔴 | No workaround in Docker; the server edition on the host avoids it |
 
 

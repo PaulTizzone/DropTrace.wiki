@@ -51,7 +51,21 @@ Then open `https://<host's IP>/`. With host networking the page is on the host's
 | Logs and data | `/data/<profile>/`, e.g. `./data/default/`. Mount a folder or volume at `/data` so the history survives updates. They're the same files every edition writes, so you can copy a profile's folder to or from a server or desktop install. |
 | Web password | `DT_WEB_PASSWORD` may be the password itself: it's hashed in memory when the container starts and never written down. Or give only its hash, as `DT_WEB_PASSWORD_HASH`, made with `docker run --rm -it ghcr.io/paultizzone/droptrace web-password --print` (it asks for the password and prints the hash), or put it in a mounted `secrets.conf`. |
 | Health | Docker's health check runs `droptrace healthcheck` every 30 seconds; `docker ps` shows `healthy`. |
-| Security | The container's root, but with every capability dropped except `NET_RAW` and `NET_BIND_SERVICE`, no way to gain more, a read-only filesystem apart from `/data`, and limits on memory (256 MB), CPU (one core) and processes (all set in `docker-compose.yml`). Why not another user: [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside). |
+| Security | The container's root by default, but with every capability dropped except `NET_RAW` and `NET_BIND_SERVICE`, no way to gain more, a read-only filesystem apart from `/data`, and limits on memory (256 MB), CPU (one core) and processes (all set in `docker-compose.yml`). Why root by default: [Known limitations](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside-by-default). Or [as another user](#running-as-another-user), with no capabilities. |
+
+## Running as another user
+
+By default the container runs as its own root, with two capabilities ([why](https://github.com/PaulTizzone/droptrace/blob/main/docs/known-limitations.md#docker-needs-host-networking-and-runs-as-root-inside-by-default)). It can run as a user of your own instead, with no capabilities at all, for the CIS Docker Benchmark's DB1 or your own rules (#110).
+
+Docker gives a container run as another user no capabilities, whatever `cap_add` says (they only reach the bounding set). So DropTrace pings and traces through the kernel's **ping sockets**: unprivileged ICMP sockets, which get each router's "time exceeded" answer on their error queue (`IP_RECVERR`). Traceroutes, hop monitoring, the CGNAT check and the verdicts are the same as with root. What changes:
+
+- The host must let the container's group use ping sockets: `sysctl net.ipv4.ping_group_range` must include it. Most systemd distros allow every group (`0 2147483647`). If yours doesn't: `echo 'net.ipv4.ping_group_range = 1000 1000' | sudo tee /etc/sysctl.d/90-droptrace.conf && sudo sysctl --system`.
+- Ports below 1024 need root, so the page moves: `DT_WEB_PORT: "8443"` and `DT_WEB_REDIRECT_PORT: "8080"`, at `https://<host's IP>:8443/`.
+- `./data` must belong to that user: `sudo chown -R 1000:1000 ./data`. The self-signed certificate is made there on the first start, as before.
+
+In `docker-compose.yml`, uncomment `user: "1000:1000"` with the IDs to run as (`id -u`, `id -g` for your own), change the two ports, then `docker compose up -d`. The `cap_add` lines can stay: they do nothing for another user. `docker exec droptrace droptrace status` should show the router and hops answering. With `docker run`, add `--user 1000:1000` and the two `-e DT_WEB_...` settings.
+
+If it stops with `can't open an ICMP socket`, the host refused the group: [Troubleshooting](Troubleshooting#docker-cant-open-an-icmp-socket-as-another-user).
 
 ## Profiles
 
