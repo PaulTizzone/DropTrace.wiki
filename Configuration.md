@@ -111,7 +111,8 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `WEB_LOGIN_ATTEMPTS` | `5` | Wrong logins from one address before it's locked out. `0` turns the lockout off. |
 | `WEB_LOGIN_LOCKOUT` | `1h` | How long it's locked out, and how long wrong logins are remembered (`15m`, `1h`, `1d`...). A right login clears them; restarting the service clears every lockout. |
 | `WEB_SESSION_IDLE` | `15m` | Signs the page out after this long with nobody using it (its own refreshes don't count), from `1m` to `24h`. `0` never does, until the browser closes. Restarting the service signs everyone out ([sessions](Server#security)). |
-| `WEB_SESSION_REMEMBER` | `30d` | How long **Remember me** on the sign-in page keeps a browser signed in, used or not, up to `365d`. `0` takes Remember me off the sign-in page. |
+| `WEB_TOTP_SECRET`, `WEB_RECOVERY_CODES` | empty | Two-step sign-in for the web page, in `secrets.conf`: the authenticator app's secret (base32), and the one-time recovery codes' salted hashes. Set up from the web page's Settings or with `droptrace web-mfa setup` (Docker: `--print`, for `.env`), not typed in; the web page can't change them as ordinary settings. `droptrace web-mfa off` empties both. See [Security](Server#security). |
+| `WEB_SESSION_REMEMBER` | `30d` | How long **Remember me** on the sign-in page keeps a browser signed in, used or not, up to `365d`; with two-step sign-in, it isn't asked for a code again until then. `0` takes Remember me off the sign-in page. |
 | `WEB_TRUSTED_PROXY` | empty | Reverse proxies in front of the page (IPs or ranges like `192.168.1.0/24`). From them, the visitor's address comes from `X-Forwarded-For`, so the lockout locks out the visitor, not the proxy. |
 | `METRICS` | `off` | `on` serves [Prometheus metrics](Dashboard-and-Exports#prometheus-metrics) at `/metrics`, behind the login if there is one. |
 

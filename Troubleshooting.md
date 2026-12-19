@@ -157,3 +157,16 @@ Just after Windows Time starts, and before its first sync, it says the clock isn
 - Other providers: make an app password in the account's security settings.
 
 The other email errors, and what each means: [Alerts](Alerts#when-it-fails).
+
+## Web page: two-step sign-in says "Wrong code"
+
+**Causes:**
+
+- **The clocks.** The code depends on the time: the machine running DropTrace and the phone must both be within about 30 seconds of the right time (one code either side is accepted). `droptrace status` shows whether the machine's clock is synchronised (Clock); on Windows see [Clock says "unknown"](#windows-clock-says-unknown-windows-time-only-runs-while-it-syncs). On the phone, turn on automatic date and time. Most authenticator apps can't correct a phone's clock themselves.
+- **A code used twice.** Each code works once, and once a code is used, the ones before it stop working too. "That code was already used" means waiting for the next one (up to 30 seconds).
+- **The wrong account in the app.** Set up again with a second machine or profile, the app may hold more than one DropTrace entry: the one for this page is named after its user and machine (`DropTrace (paul@nas)`). An entry left from an earlier setup gives codes that never match.
+- **A recovery code that was already used**, or typed with a letter mistaken: they use no `i`, `l`, `o`, `0` or `1`. "Couldn't be used (DropTrace's system log says why)" means the record of used codes (`.web-mfa.json` in the logs folder) couldn't be read or written: the system log's `WEB LOGIN FAILED` line names the problem.
+
+**Lost the phone, or the codes never match:** sign in with a recovery code, then **Turn off…** or set it up again. Without one, on the machine: `sudo droptrace web-mfa off` (an administrator's PowerShell on Windows; in Docker, take the `DT_WEB_TOTP_SECRET` and `DT_WEB_RECOVERY_CODES` lines out and `docker compose up -d`). Then set it up again with the new phone.
+
+**Locked out after wrong codes:** wrong codes count towards `WEB_LOGIN_ATTEMPTS` like wrong passwords; `sudo droptrace restart` clears the lockout.
