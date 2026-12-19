@@ -1,10 +1,34 @@
 The Viewer shows DropTrace logs from another computer in the same dashboard as the desktop app: **Overview**, **Details**, **Logs** and **Export**, read-only. Use it when the logs were recorded somewhere without a dashboard (the CLI, a server with its web page off, Docker) or when you want to look at them on another machine, or hand them to someone who doesn't have DropTrace installed.
 
-Nothing is installed, nothing is sent anywhere, and the files you open are never changed.
+Nothing is sent anywhere, and the files you open are never changed. Install it, or run it portable without installing anything.
 
 ## Get it
 
-Download it from the [latest release](https://github.com/PaulTizzone/droptrace/releases/latest). It's portable: one file, nothing to install, and nothing left behind.
+Download it from the [latest release](https://github.com/PaulTizzone/droptrace/releases/latest).
+
+### Installed
+
+| System | File | Install |
+|---|---|---|
+| Windows 10/11, Server 2016+ | `DropTrace-Viewer-<version>-x64-setup.msi` (or `-arm64-setup.msi`) | Double-click it. It installs for you alone, with no administrator and no UAC prompt, into `%LOCALAPPDATA%\Programs\DropTrace Viewer`. For everyone on the computer (into `C:\Program Files\DropTrace Viewer`), from an administrator's command prompt: `msiexec /i DropTrace-Viewer-<version>-x64-setup.msi ALLUSERS=1`, or `/qn` too for a silent install |
+| Debian, Ubuntu | `DropTrace-Viewer-<version>-amd64.deb` (or `-arm64`) | `sudo apt install ./DropTrace-Viewer-<version>-amd64.deb` |
+| Fedora, RHEL, openSUSE | `DropTrace-Viewer-<version>-amd64.rpm` (or `-arm64`) | `sudo dnf install ./DropTrace-Viewer-<version>-amd64.rpm` (openSUSE: `sudo zypper install`) |
+| Arch, CachyOS, Manjaro | `DropTrace-Viewer-<version>-amd64.pkg.tar.zst` (or `-arm64`) | `sudo pacman -U DropTrace-Viewer-<version>-amd64.pkg.tar.zst` |
+| Any Linux with Flatpak | `DropTrace-Viewer-<version>-amd64.flatpak` (or `-arm64`) | `flatpak install --user DropTrace-Viewer-<version>-amd64.flatpak` |
+
+Open it from the Start menu or your desktop's app menu (**DropTrace Viewer**), or right-click a ZIP, `.tar.gz` or `.tgz` → **Open with** → **DropTrace Viewer**. It's only offered there: installing it never makes it the default app for those files, so double-clicking a ZIP still opens whatever opened it before. It doesn't update itself: install a newer release's file over it ([Updating](Updating-and-Uninstalling)).
+
+What each one is:
+
+- **The MSI** holds the Viewer, WebView2's loader, its icon and the licence, with no service and nothing that needs an administrator. It's a separate program from DropTrace's own MSI, and the two can be installed side by side. Its file name ends in `-setup.msi` so that DropTrace v0.7 and older, which update from any file ending in `-x64.msi`, never take it for an update of DropTrace.
+- **The .deb, .rpm and Arch packages** (`droptrace-viewer`) hold the same program as the AppImage, with a menu entry, its icon and the metadata software centres show. So they show the dashboard in your browser, and the Open box needs `kdialog` or `zenity`: apt and dnf install them with it (as recommended packages), and on Arch install `zenity` or `kdialog` yourself (they're listed as optional).
+- **The Flatpak** shows the dashboard in its own window (WebKitGTK), like the Windows Viewer. It has no network access and no access to your files: its Open and Save boxes are your desktop's own (through the file chooser portal), and a file you open from the file manager is handed to it alone (the document portal). It keeps nothing on disk but the GPU's shader cache. It runs on Flathub's GNOME runtime, which `flatpak install` fetches the first time.
+
+The packages and the Flatpak aren't signed themselves: like every release file, check them against `SHA256SUMS`, which is signed, or with `gh attestation verify FILE --repo PaulTizzone/droptrace` ([signed build provenance](https://github.com/PaulTizzone/droptrace/blob/main/docs/SIGNING.md)).
+
+### Portable
+
+One file, nothing installed, nothing left behind.
 
 | System | File | To open a file |
 |---|---|---|
@@ -15,7 +39,12 @@ Releases list each file's SHA-256 in `SHA256SUMS`, with [signed build provenance
 
 Every other edition has the Viewer built in too: `droptrace viewer FILE`.
 
-If the AppImage won't start (an error about FUSE), run it with `--appimage-extract-and-run`, or install your distribution's `fuse3` (or `fuse`) package. Picking a file needs `kdialog` (KDE) or `zenity` (GNOME and most others); without either, give the file on the command line.
+### If it won't install or start
+
+- **The AppImage won't start** (an error about FUSE): run it with `--appimage-extract-and-run`, or install your distribution's `fuse3` (or `fuse`) package.
+- **No Open box** (the AppImage and the .deb, .rpm and Arch packages): picking a file needs `kdialog` (KDE) or `zenity` (GNOME and most others); without either, give the file on the command line.
+- **Fedora: `rpm -i` says the package "does not verify: no signature"**: RPM 6 refuses unsigned packages. Install it with `sudo dnf install ./DropTrace-Viewer-….rpm`, which says it skipped the OpenPGP check and installs it; check the file against `SHA256SUMS` first.
+- **The Flatpak can't find the GNOME runtime**: add Flathub first (`flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`, or [flathub.org/setup](https://flathub.org/setup) for your distribution), then install the file again.
 
 ## Make a Viewer export
 
@@ -59,9 +88,11 @@ From the **Export** tab you can make every export again from what you're viewing
 
 ### Where it shows
 
-On **Windows** the dashboard opens in its own window (Microsoft Edge WebView2, part of Windows 11 and up-to-date Windows 10). Without WebView2 (Windows Server out of the box), it uses your browser instead, like Linux.
+On **Windows** the dashboard opens in its own window (Microsoft Edge WebView2, part of Windows 11 and up-to-date Windows 10). Without WebView2 (Windows Server out of the box), it uses your browser instead, like Linux. WebView2's own files go in the Viewer's temporary folder, so they go when it closes.
 
-On **Linux** (and with `--browser` anywhere) it opens in your web browser, served on `127.0.0.1` only (this computer), on a random port, behind a one-time key in the address: other computers can't reach it, and other people on this computer can't open it without that address. It stops a few minutes after you close the page, or with Ctrl+C. `--no-open` just prints the address, e.g. to open it through an SSH tunnel.
+The **Flatpak** opens it in its own window too (WebKitGTK), with WebKit's storage and cache kept in memory only. Without a graphical session it falls back to the browser, which can't reach into the Flatpak's sandbox, so use another Viewer there.
+
+Everywhere else on **Linux** (and with `--browser` anywhere) it opens in your web browser, served on `127.0.0.1` only (this computer), on a random port, behind a one-time key in the address: other computers can't reach it, and other people on this computer can't open it without that address. It stops a few minutes after you close the page, or with Ctrl+C. `--no-open` just prints the address, e.g. to open it through an SSH tunnel.
 
 The files are unpacked into a private temporary folder (only DropTrace's own files, by name; links are never followed, and there are size limits so a broken file can't fill the disk), which is deleted when the Viewer closes, or the next time it starts if it couldn't be.
 

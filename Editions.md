@@ -5,7 +5,7 @@ DropTrace's programs are one Go program, and each edition builds on the one befo
 | [CLI](#cli) | The monitor (engine) and the analyser | One portable file; in every install |
 | [Server](#server) | The CLI, installed as a service, with alerts and the web page | A Linux service, a Windows service, [Docker](#docker) |
 | [Desktop app](#desktop-app) | The server, plus the window, tray icon and notifications | The Windows MSI, the Linux desktop install; [Flatpak](#flatpak) planned |
-| [Viewer](#viewer) | The analyser and the window, without the monitor | A portable `.exe` and an AppImage; `droptrace viewer` in every edition |
+| [Viewer](#viewer) | The analyser and the window, without the monitor | An MSI, .deb, .rpm, Arch package or Flatpak, or a portable `.exe` or AppImage; `droptrace viewer` in every edition |
 
 `droptrace version` names the edition that's running, and so does the first line of each day's log: `cli` for a command, `server` for the installed monitor, `gui` for the desktop app (when it runs the monitor itself) and `viewer`. The [features table](#features-by-edition) compares them side by side. What one packaging can't do (the Flatpak can't trace the route) is a limitation of that packaging, not another edition.
 
@@ -18,7 +18,7 @@ DropTrace's programs are one Go program, and each edition builds on the one befo
 | The monitor on a machine with no desktop, driven by commands | [Server](#server), with its web page off |
 | To try it, or make a report, with nothing installed | [CLI](#cli) |
 | A quick check, or a machine you can't install a program on | [CLI](#cli) (portable, nothing installed) |
-| To look at someone else's logs, with nothing installed | [Viewer](#viewer) |
+| To look at someone else's logs, installed or portable | [Viewer](#viewer) |
 | Config files made in advance, e.g. to copy onto a server over SSH | [Configurator](#configurator) |
 | Many managed machines (RMM, EDR, application control) | The Windows MSI or the Linux server, as in [Hardened and managed installs](Hardened-and-Managed-Installs) |
 
@@ -72,10 +72,10 @@ Planned, after v1.0: the Linux app in **user mode**. The monitor runs inside the
 
 ## Viewer
 
-The analyser and the dashboard's window without the monitor: a portable, read-only copy of the dashboard for logs that came from somewhere else: a Viewer export from any edition, an evidence ZIP, or a folder or archive of logs. Nothing is installed, no service runs, and it needs no admin rights.
+The analyser and the dashboard's window without the monitor: a read-only copy of the dashboard for logs that came from somewhere else: a Viewer export from any edition, an evidence ZIP, or a folder or archive of logs. Install it or run it portable; no service runs, and it needs no admin rights.
 
 - **Does:** the dashboard's Overview, Details, Logs and Export tabs for the file it opens, including the PDF report, and checks the export's files against its checksums. Settings, profiles and anything live are left out.
-- **Windows:** `droptrace-viewer-windows-amd64.exe` (or `-arm64.exe`), in its own window (in the browser where WebView2 is missing). **Linux:** `DropTrace-Viewer-vX.Y.Z-amd64.AppImage` (or `-arm64`), in your browser, served on this computer only while it's open. Every edition also has `droptrace viewer`.
+- **Windows:** its MSI (`DropTrace-Viewer-vX.Y.Z-x64-setup.msi`, for you alone or everyone) or the portable `droptrace-viewer-windows-amd64.exe` (or `-arm64`), in its own window (in the browser where WebView2 is missing). **Linux:** a `.deb`, `.rpm` or Arch package, or the portable `DropTrace-Viewer-vX.Y.Z-amd64.AppImage` (or `-arm64`), in your browser, served on this computer only while it's open; or the Flatpak, in its own window. Every edition also has `droptrace viewer`.
 - **More:** [DropTrace Viewer](Viewer).
 
 ## Configurator
