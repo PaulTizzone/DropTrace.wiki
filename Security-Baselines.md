@@ -229,7 +229,7 @@ The server edition's web page (Server and Docker; the CLI with `WEB_PORT` set is
 | WA4 | Passwords stored with a slow, salted hash | 🟢 | 🟢 | 🟢 |
 | WA5 | Protection against password guessing | 🟢 | 🟢 | 🟢 |
 | WA6 | Multi-factor authentication | 🟡 | 🟡 | 🟡 |
-| WA7 | Sessions that time out and can be logged out of | 🟡 | 🟡 | 🟡 |
+| WA7 | Sessions that time out and can be logged out of | 🟢 | 🟢 | 🟢 |
 | WA8 | Authentication events logged | 🟢 | 🟢 | 🟢 |
 | WA9 | Least functionality: limited methods; read-only available | 🟢 | 🟢 | 🟢 |
 | WA10 | Security headers (CSP, framing, sniffing, referrer) | 🟢 | 🟢 | 🟢 |
@@ -242,7 +242,7 @@ The server edition's web page (Server and Docker; the CLI with `WEB_PORT` set is
 - **WA4:** PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte salt; only the hash is stored.
 - **WA5:** 5 wrong tries lock an address out for an hour (both adjustable), with an event that can alert.
 - **WA6:** as MF2. **WA8:** as MF4.
-- **WA7:** HTTP basic authentication has no sessions: the browser sends the password with every request until it's closed, and there's no logout. Workaround: a reverse proxy with its own sign-in and sessions (MF2).
+- **WA7:** a sign-in page and a session cookie (HttpOnly, Secure, SameSite=Strict), signed out after 15 minutes with nobody using the page (`WEB_SESSION_IDLE`), on **Sign out**, and when the service restarts. **Remember me** lasts 30 days (`WEB_SESSION_REMEMBER`; `0` turns it off). Only `/metrics` takes basic authentication, for Prometheus ([Sessions](Server#security)).
 - **WA9:** the default lets someone signed in change the settings: `GET` and `HEAD`, plus `POST` to the page's own save routes from the page itself, while `WEB_SETTINGS` is on. What a save may change is fenced, and a helper the system confines does the writing ([Settings from the web page](Server#settings-from-the-web-page)). `WEB_SETTINGS=off` (MSI property too) makes the page read-only: only `GET` and `HEAD`. Docker's page is always read-only.
 - **WA10:** a content security policy, `X-Frame-Options: DENY`, `nosniff` and `no-referrer` on every response.
 - **WA11:** server timeouts, and at most two downloads (PDF, ZIP, CSV) made at once; a save's body is capped at 64 KiB.
@@ -335,7 +335,6 @@ Every control that isn't met, with its workaround. Details are in the notes unde
 | SD2, SC7 Second reviewer | All | 🟡 | Pin the release or commit you reviewed |
 | SD8 Tested on installed systems | All | 🟡 | Pilot on your own lab machines |
 | SC2b SLSA Build L3 | All | 🟡 | Build from the tagged source yourself |
-| WA7 Sessions and logout | Server, Docker | 🟡 | A reverse proxy with its own sessions |
 | DB1 Container runs as non-root | Docker | 🔴 | No workaround in Docker; the server edition on the host runs as its own user |
 | DB2 Host network namespace not shared | Docker | 🔴 | No workaround in Docker; the server edition on the host avoids it |
 

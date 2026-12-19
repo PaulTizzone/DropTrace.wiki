@@ -107,6 +107,8 @@ Tools that change the files (the Configurator too) only touch the lines for the 
 | `WEB_SETTINGS` | `on` | Someone signed in to the web page can change the settings and profiles, run a speed test and re-measure, through a helper the system confines ([Settings from the web page](Server#settings-from-the-web-page)). Never with `WEB_NO_LOGIN=yes`; needs systemd or Windows (not Docker). A few settings change only on the machine: this one, `WEB_TLS`, `WEB_PORT`, `WEB_REDIRECT_PORT`, `WEB_FIREWALL`, `WEB_NO_LOGIN`, `WEB_CERT`, `WEB_KEY`, a `LOG_DIR` outside the standard logs folder. `off`: the page is read-only. |
 | `WEB_LOGIN_ATTEMPTS` | `5` | Wrong logins from one address before it's locked out. `0` turns the lockout off. |
 | `WEB_LOGIN_LOCKOUT` | `1h` | How long it's locked out, and how long wrong logins are remembered (`15m`, `1h`, `1d`...). A right login clears them; restarting the service clears every lockout. |
+| `WEB_SESSION_IDLE` | `15m` | Signs the page out after this long with nobody using it (its own refreshes don't count), from `1m` to `24h`. `0` never does, until the browser closes. Restarting the service signs everyone out ([sessions](Server#security)). |
+| `WEB_SESSION_REMEMBER` | `30d` | How long **Remember me** on the sign-in page keeps a browser signed in, used or not, up to `365d`. `0` takes Remember me off the sign-in page. |
 | `WEB_TRUSTED_PROXY` | empty | Reverse proxies in front of the page (IPs or ranges like `192.168.1.0/24`). From them, the visitor's address comes from `X-Forwarded-For`, so the lockout locks out the visitor, not the proxy. |
 | `METRICS` | `off` | `on` serves [Prometheus metrics](Dashboard-and-Exports#prometheus-metrics) at `/metrics`, behind the login if there is one. |
 

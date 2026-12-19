@@ -143,13 +143,22 @@ With `WEB_TLS="on"` (the default) the page is served over HTTPS. Unless you give
 
 **The page needs a login.** With `WEB_PORT` set but no `WEB_USER` and password, the page doesn't start (the monitor keeps recording, and `droptrace check` and the system log (`.system.log`) say why), because it would show anyone who can reach it your connection history, public IP and network layout, and let them download the logs.
 
-Set both with `sudo droptrace web-password --user paul`: it asks for the password without showing it, so it's never on a command line. Later, `droptrace web-password` alone changes the password. `WEB_USER` can also be set on its own first (`droptrace set WEB_USER=paul`, or at install); the page stays off until the password is set too. In Docker, `DT_WEB_USER` and `DT_WEB_PASSWORD`: see [Docker](Docker#docker-compose-recommended). The browser then asks for them, and the reports include your service details (`report.conf`: name, ISP, service number).
+Set both with `sudo droptrace web-password --user paul`: it asks for the password without showing it, so it's never on a command line. Later, `droptrace web-password` alone changes the password. `WEB_USER` can also be set on its own first (`droptrace set WEB_USER=paul`, or at install); the page stays off until the password is set too. In Docker, `DT_WEB_USER` and `DT_WEB_PASSWORD`: see [Docker](Docker#docker-compose-recommended). The page's sign-in page then asks for them, and the reports include your service details (`report.conf`: name, ISP, service number).
 
 To serve it without a login anyway (say, on a network only you use), set `WEB_NO_LOGIN="yes"`. The reports then leave your service details out. Only a salted hash of the password is kept (`WEB_PASSWORD_HASH`, PBKDF2-SHA256), in `secrets.conf`, which only root and the service can read; you can paste in a hash made with `droptrace web-password --print`. Over HTTPS it's encrypted on the way; with `WEB_TLS` off it isn't, so use one you don't use anywhere else. `/healthz` stays open for health checks.
 
+**Sessions.** Signing in starts a session, held in a cookie the page's scripts can't read, sent only to this page (and, over HTTPS, only over HTTPS). The service keeps just a hash of each, in memory. A session ends:
+
+- after `WEB_SESSION_IDLE` (15 minutes; `1m` to `24h`) with nobody using the page. The dashboard refreshing itself doesn't count: once nobody has touched the page for a minute, its refreshes say so, so a tab left open signs out about 16 minutes after it was last used, and shows the sign-in page with "Signed out after a time with nobody using the page". `0` never signs out for that, only when the browser closes.
+- with **Remember me** ticked, after `WEB_SESSION_REMEMBER` (30 days; up to `365d`), however it's used: for a wall display. `0` takes the tick box off the sign-in page.
+- on **Sign out** (at the bottom of the page).
+- when the service restarts, which an update does: sessions aren't saved to disk.
+
+Only `/metrics` still takes HTTP basic authentication, so Prometheus can sign in with its `basic_auth` setting ([metrics](Dashboard-and-Exports#prometheus-metrics)); a wrong one counts towards the lockout. Nothing else on the page takes it.
+
 **Lockout:** an address that gets the login wrong `WEB_LOGIN_ATTEMPTS` times (5) is locked out for `WEB_LOGIN_LOCKOUT` (1 hour), and `EVENT_WEB_LOCKOUT` raises a medium event (and an alert, if webhooks are at medium). Wrong tries are forgotten after the same time, or as soon as that address logs in. A browser with an old saved password, or Prometheus with the wrong one, uses up the tries quickly. Lockouts live in memory: restarting the service clears them. `WEB_LOGIN_ATTEMPTS="0"` turns the lockout off.
 
-**Sign-ins are logged**, for auditing: every wrong login (whether the user name or the password was wrong, but never what was typed), each lockout, and a right login once per address an hour (the browser sends the login with every request, so each one isn't). They go in DropTrace's system log (`.system.log`: `WEB LOGIN`, `WEB LOGIN FAILED`, `WEB LOGIN LOCKED OUT`) and the system's log: the journal or the service's log on Linux, and the Windows Application log (source `droptrace`, event IDs 10 signed in, 11 failed, 12 locked out), so a SIEM can collect them.
+**Sign-ins are logged**, for auditing: every wrong login (whether the user name or the password was wrong, but never what was typed), each lockout, every sign-in on the sign-in page, and Prometheus signing in to `/metrics` once per address an hour (it sends the login with every scrape, so each one isn't). They go in DropTrace's system log (`.system.log`: `WEB LOGIN`, `WEB LOGIN FAILED`, `WEB LOGIN LOCKED OUT`) and the system's log: the journal or the service's log on Linux, and the Windows Application log (source `droptrace`, event IDs 10 signed in, 11 failed, 12 locked out), so a SIEM can collect them.
 
 Either way, keep it on your own network:
 
