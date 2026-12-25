@@ -11,6 +11,26 @@ The web page (on when `WEB_PORT` is set, as a server install does) and the deskt
 
 **Profiles** (desktop apps): the button at the top right names the [profile](Configuration#profiles) the window is showing and lists them all, to show, monitor, make, rename or delete one, or **Import…** a [Viewer export](Configuration#moving-to-another-computer) from another computer as a new profile. Showing another profile changes nothing that's monitored: every tab, export and Settings then belong to it, a banner says it isn't being monitored, and **Monitor** switches the service to it (with an administrator prompt). A new profile can go straight into the welcome wizard to fill in its service details. The tray icon always follows the profile being monitored, and names it once there's more than the default; its **Profiles** menu switches too. When the router isn't one of the monitored profile's networks, the banner says so (the [wrong-network warning](Configuration#profiles)), with **Switch to** and **Remember for** buttons.
 
+## Graphs
+
+Every graph in Details, and the Overview's 24-hour latency and packet loss, opens full screen: click it, or the button at the right of its heading. It's the same in the desktop apps, the web page and the [Viewer](Viewer).
+
+| To | Do |
+|---|---|
+| Zoom in and out | Drag across the part you want, scroll the mouse wheel, pinch, or **+** and **−** (buttons or keys) |
+| Move earlier or later | **←** and **→** (buttons or keys), scroll sideways or with Shift, or drag with two fingers |
+| Go back to the period it opened with | **Reset**, or the **0** key |
+| Hide or show a line | Click its name. The scale fits the lines left, and at least one stays |
+| Close it | **Close**, Escape, or a click outside |
+
+- **How fine it gets:** a graph has up to 720 points, so a 90-day one has a point every 3 hours. Each zoom fetches the shorter period again with finer points, down to one a minute (from about 12 hours). The shortest period is 10 minutes, and it says how far apart the points are. If the finer points can't be fetched, it says why and keeps the ones it has.
+- **Zooming stays within the period the graph opened with.** For anything earlier, pick a longer period in Details first.
+- **Dots along the top** are dropouts, and incidents of medium severity or worse (a dropout that's part of one is marked once). Point at one for its time and verdict, and click it to see it in Details. Ones too close together are joined, with a count: click to zoom in on them. Incidents caused by DropTrace's own speed test aren't marked.
+- **Show this period in Details** sets Details to the zoomed period, so every graph, the incidents and the PDF follow it.
+- **Save as image** saves a PNG of what's shown, with its title, period, time zone and line names, always in light colours so it reads well in an email or on paper. The desktop apps ask where to save it; a browser downloads it.
+- **Time down each day** opens bigger but doesn't zoom, as it's one bar a day. Downtime has no dots: its bars are the dropouts.
+- While it isn't zoomed, an open graph keeps up with new data; zoomed, it stays still.
+
 ## Diagnostics
 
 The help desk's first questions, and what you noticed, kept beside what DropTrace measured. The tab has a form at the top and the history below it, newest first by when it happened, each entry with **Edit** and **Delete** (which asks first).
