@@ -42,7 +42,7 @@ This is everything DropTrace does, in full. The repository README has the short 
 
 ### Also
 - **Speed test** on demand, through Cloudflare (no account) or a LibreSpeed server you name, for a second network: **Quick** (up to 50 MB, for capped or mobile plans) or **Full** (up to 250 MB, accurate to gigabit), with latency under load. Or through Ookla's Speedtest CLI, if you install it yourself (personal use only; its result page goes in the report). Results go into the logs and the report. It never runs by itself.
-- **Profiles** for laptops used on several networks: separate settings, baseline, logs and reports for each, switched by hand.
+- **Profiles** for laptops used on several networks: separate settings, baseline, logs and reports for each, switched by hand or [by themselves when the network changes](Configuration#switching-automatically).
 - **Desktop app extras**: a tray icon that shows the connection's state, a welcome wizard on first launch, and a Settings page that edits the config for you (with an administrator prompt for system changes).
 - **Settings in plain text files**, every one documented, or as `DT_` environment variables (handy for Docker). `droptrace check` checks them and shows where each came from.
 - **[Configurator](https://github.com/PaulTizzone/droptrace/blob/main/docs/configurator.md)**: a web page with the desktop app's Settings page that makes (or updates) the config files and a Docker Compose file, running entirely in your browser: <https://paultizzone.github.io/DropTrace/configurator/>

@@ -268,8 +268,8 @@ For a device used on more than one network, such as a laptop at home, at work an
 - One profile is **active** at a time, and the service monitors that one. `default` always exists, can't be renamed or deleted, and is used when nothing else is chosen.
 - Names use letters, numbers, `-` and `_` only (at most 32, not starting with `-`), so they're safe folder names everywhere. They're compared ignoring case.
 - A new profile copies the active one's settings (or another's, or the standard ones), except `LOG_DIR`, so it always gets its own logs.
-- Switching restarts the service. Profiles don't switch by themselves: switch when the device moves to another network (the tray icon's **Profiles** menu, the profile button, or `profile use`).
-- **Wrong-network warning:** each profile remembers the networks it's used on, by the router's MAC (hardware) address: the first one by itself, and up to 4 in all. With two or more profiles, when the router isn't one of the monitored profile's networks, it records the `EVENT_WRONG_NETWORK` event (medium) and the dashboard says so, with **Switch to** a profile that has been used on it, or **Remember for** this profile (a new router, or a second one at the same place). Recording carries on either way. Only the MAC address counts; on Wi-Fi the network's name is shown beside it (Windows and Linux). No check through a VPN or PPP link with no MAC address, or in Docker.
+- Switching restarts the service. Unless [switching automatically](#switching-automatically) is on, switch when the device moves to another network (the tray icon's **Profiles** menu, the profile button, or `profile use`).
+- **Wrong-network warning:** each profile remembers the networks it's used on, by the router's MAC (hardware) address: the first one by itself, and up to 32 in all. None is forgotten to make room: a full profile refuses another until you clear them (`profile network forget`). With two or more profiles, when the router isn't one of the monitored profile's networks, it records the `EVENT_WRONG_NETWORK` event (medium) and the dashboard says so, with **Switch to** a profile that has been used on it, or **Remember for** this profile (a new router, or a second one at the same place). Recording carries on either way. Only the MAC address counts; on Wi-Fi the network's name is shown beside it (Windows and Linux). No check through a VPN or PPP link with no MAC address, or in Docker.
 - Another profile's settings can be edited at any time; they're used once it's active.
 - Cleanup covers every profile's logs: each keeps to its own `KEEP_DAYS`, and the active profile's `MAX_LOG_SIZE` and `DISK_MIN_FREE` cover them all together, oldest day first.
 - Deleting a profile keeps its logs unless you ask for them to go too; a new profile with the same name picks them up again.
@@ -287,7 +287,38 @@ sudo droptrace profile delete Office          # --logs also deletes its logs
 droptrace profile network list                # the networks a profile remembers
 sudo droptrace profile network add            # remember the network the service sees now (for the active profile, or NAME)
 sudo droptrace profile network forget Work    # forget them: it learns the next one it's used on
+sudo droptrace profile auto on                # switch when the network changes
+sudo droptrace profile merge Work             # add the new network's automatic profile to Work
+sudo droptrace profile delete Cafe Hotel      # several at once
 ```
+
+### Switching automatically
+
+For a laptop that moves between networks. It's off by default, and one switch for the whole computer: **Switch automatically when the network changes** in the Profiles dialog, or `sudo droptrace profile auto on`. It needs systemd or Windows (DropTrace's settings helper does the switching, as the service can't change its own settings), or the desktop app in user mode. Not in Docker, with `--config`, or with OpenRC, runit or SysV.
+
+**When the network may have changed** (the adapter or Wi-Fi went down, the computer woke, the router or the Wi-Fi's name changed, or DropTrace wasn't running for a while), results are held apart until the router's MAC address is read, usually within seconds of being connected. Recording, the live view and alerts carry on; the history and reports get those results once the hold ends, and Diagnostics entries can't be changed until then. Then:
+
+- **The same network:** they go on the end of the profile's logs, as if nothing had happened.
+- **A network another profile knows:** that profile is monitored from now on, and they go in its logs, from the moment the last network was lost. If several know it, the one monitored most recently is used. Changing profile leaves a gap of a second or two while the service restarts.
+- **A network no profile knows:** a new, **automatic** profile is made and monitored. It's named after the Wi-Fi, or `Network-` and the date, with characters a name can't have swapped for `-`. It copies the last profile's settings but not its service details for the ISP report, and measures its own baseline.
+
+**What to do with an automatic profile.** A banner, a desktop notification and `droptrace profile` ask:
+
+- **Name it** (or keep the name it has): it's then a profile like any other.
+- **Add it to another profile:** its logs, speed tests, Diagnostics entries and network go in that profile, which is monitored from now on, and it's removed. This can't be undone. It's only possible until the computer leaves the network: logs are never rewritten, only added to at the end, so everything added has to be newer than what's there.
+- **Nothing:** it stays a profile of its own, and is used again when you return. The Profiles dialog lists such profiles under **Automatic**, with **Delete…** to remove the ones you pick.
+
+**No router to identify** (some VPNs, a PPP link, a router that has hung): after 10 minutes connected without one, the results go in an automatic profile too. With no router to recognise it by, each such session makes another. If the router is then identified and the network hasn't changed in between, the results go in the profile that knows it, so an outage at home with a hung router ends up in home's logs.
+
+**Picking a profile by hand** always wins: it stays while the computer is on that network, even if the profile doesn't know it. Switching takes over again when the network changes.
+
+**Good to know:**
+
+- Only the router's MAC address decides. A phone hotspot that changes its MAC looks like a new network each time; when its Wi-Fi name is one a profile knows, the prompt suggests adding it there.
+- Time with no Wi-Fi between two networks counts towards the one you arrive on, as a local network dropout (never the ISP's).
+- If the two profiles' web pages use different ports and `WEB_FIREWALL` is on, the switch still happens but the firewall isn't changed: the banner says so, and `sudo droptrace profile use NAME` puts it right.
+- The system log has a `NETWORK` line for each hold, switch and merge. The raw log only shows the runs (`START`, `STOP`): it never holds the router's MAC address or the Wi-Fi's name.
+- Results that can't be added in time order (the clock was put back) are kept apart in a `held-` folder in the logs folder, and the system log says where.
 
 ### Moving to another computer
 
